@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SCAN-PDF PRO - الماسح الضوئي</title>
+
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b3d91">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SCAN-PDF">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, "Segoe UI", Tahoma, sans-serif;
+    background: #0f1115; color: #e8eaed; min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+  header {
+    padding: 12px 16px; background: #161a22; border-bottom: 1px solid #262c38;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand img {
+    width: 38px; height: 38px; border-radius: 10px; object-fit: cover;
+    background: #0b3d91;
+  }
+  .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: .5px; }
+  .brand h1 span { color: #ffcc00; }
+
+  main { flex: 1; padding: 16px; padding-bottom: 100px; }
+
+  .capture-bar {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;
+  }
+  .extra-bar {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px;
+  }
+  .btn {
+    border: none; border-radius: 12px; padding: 14px; font-size: 15px;
+    font-weight: 600; cursor: pointer; display: flex; align-items: center;
+    justify-content: center; gap: 8px; transition: transform .1s, opacity .2s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: #2d7ff9; color: white; }
+  .btn-secondary { background: #262c38; color: #e8eaed; }
+  .btn-danger { background: #b3261e; color: white; }
+  .btn-success { background: #1e8e4a; color: white; }
+  .btn-gold { background: linear-gradient(135deg,#ffcc00,#ff9900); color:#1a1a1a; font-weight:800; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .extra-bar .btn { padding: 12px; font-size: 13.5px; }
+
+  #cameraWrap {
+    display: none; position: fixed; inset: 0; background: #000;
+    z-index: 100; flex-direction: column;
+  }
+  #cameraWrap.active { display: flex; }
+  #cameraVideo { flex: 1; width: 100%; object-fit: cover; background: #000; }
+  .camera-controls {
+    padding: 18px; background: #000; display: flex;
+    justify-content: space-around; align-items: center;
+  }
+  .shutter {
+    width: 70px; height: 70px; border-radius: 50%;
+    background: white; border: 4px solid #2d7ff9; cursor: pointer;
+  }
+  .shutter:active { transform: scale(.93); }
+  .cam-cancel { color: white; font-size: 15px; background: none; border: none; cursor: pointer; padding: 10px; }
+
+  #pagesGrid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+  }
+  .page-card {
+    background: #161a22; border-radius: 12px; overflow: hidden;
+    border: 1px solid #262c38; position: relative;
+  }
+  .page-card img { width: 100%; height: 180px; object-fit: cover; display: block; background: #fff; }
+  .page-card .num {
+    position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,.75);
+    color: #fff; font-size: 12px; padding: 2px 7px; border-radius: 10px;
+  }
+  .page-actions { display: flex; gap: 4px; padding: 6px; flex-wrap: wrap; }
+  .page-actions button {
+    flex: 1; min-width: 32px; font-size: 13px; padding: 6px 4px;
+    border-radius: 8px; border: none; cursor: pointer;
+    background: #262c38; color: #e8eaed;
+  }
+  .page-actions button:active { background: #35404f; }
+
+  .empty-state {
+    text-align: center; color: #6b7688; padding: 50px 20px;
+    font-size: 15px; line-height: 1.8;
+  }
+  .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+
+  .export-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: #161a22; border-top: 1px solid #262c38;
+    padding: 12px 16px; display: flex; gap: 10px; z-index: 50;
+  }
+  .export-bar .btn { flex: 1; }
+  .export-bar .count { font-size: 13px; color: #8a94a6; align-self: center; }
+
+  .modal {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,.92);
+    z-index: 200; flex-direction: column;
+  }
+  .modal.active { display: flex; }
+  .modal-header {
+    padding: 12px 16px; display: flex; justify-content: space-between;
+    align-items: center; background: #161a22;
+  }
+  .modal-body { flex: 1; overflow: auto; padding: 12px; display: flex; flex-direction: column; align-items: center; }
+  .modal-body canvas { max-width: 100%; max-height: 55vh; border-radius: 8px; background: #fff; }
+  .filter-row {
+    display: flex; gap: 8px; padding: 12px 16px; flex-wrap: wrap;
+    justify-content: center; background: #161a22;
+  }
+  .filter-row button {
+    padding: 8px 14px; border-radius: 20px; border: 1px solid #35404f;
+    background: #262c38; color: #e8eaed; cursor: pointer; font-size: 13px;
+  }
+  .filter-row button.active { background: #2d7ff9; border-color: #2d7ff9; color: white; }
+  .crop-controls { padding: 12px 16px; background: #161a22; display: flex; gap: 8px; }
+  .crop-controls button { flex: 1; }
+  .hidden { display: none !important; }
+
+  /* مودال القص التلقائي */
+  #cropModal .modal-body { justify-content: center; }
+  #cropCanvas { touch-action: none; cursor: crosshair; }
+  .crop-hint { color: #8a94a6; font-size: 13px; padding: 10px; text-align: center; }
+
+  /* مودال OCR */
+  #ocrModal .modal-body { align-items: stretch; }
+  #ocrText {
+    width: 100%; min-height: 40vh; background: #161a22; color: #e8eaed;
+    border: 1px solid #262c38; border-radius: 10px; padding: 12px;
+    font-size: 15px; line-height: 1.7; resize: vertical;
+    font-family: inherit;
+  }
+  .ocr-controls { padding: 12px 16px; background: #161a22; display: flex; gap: 8px; }
+  .ocr-controls button { flex: 1; }
+  .ocr-progress { color: #8a94a6; font-size: 13px; padding: 8px; text-align: center; }
+
+  #saveStatus {
+    position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%);
+    background: #1e8e4a; color: white; padding: 8px 18px; border-radius: 20px;
+    font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .3s;
+    z-index: 60;
+  }
+  #saveStatus.show { opacity: 1; }
+  #saveStatus.error { background: #b3261e; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img src="icon.png" alt="أيقونة التطبيق" onerror="this.style.display='none'">
+    <h1>SCAN-<span>PDF</span> PRO</h1>
+  </div>
+  <span style="font-size:11px;background:#1e6b3a;color:#b7f5c8;padding:3px 8px;border-radius:20px;">
+    بدون إعلانات • حفظ تلقائي
+  </span>
+</header>
+
+<main>
+  <div class="capture-bar">
+    <button class="btn btn-primary" id="btnCamera">📷 كاميرا</button>
+    <button class="btn btn-secondary" id="btnUpload">🖼️ رفع صور</button>
+  </div>
+
+  <div class="extra-bar">
+    <button class="btn btn-gold" id="btnDownloadIcon">⬇️ تنزيل الأيقونة</button>
+    <button class="btn btn-secondary" id="btnInstall">📲 تثبيت التطبيق</button>
+  </div>
+
+  <div id="pagesGrid"></div>
+  <div class="empty-state" id="emptyState">
+    <div class="icon">📸</div>
+    لا توجد صفحات بعد.<br>
+    التقط صورة بالكاميرا أو ارفع صوراً من جهازك.
+  </div>
+</main>
+
+<div class="export-bar">
+  <span class="count" id="countLabel">0 صفحة</span>
+  <button class="btn btn-danger" id="btnClear" disabled>🗑️ مسح الكل</button>
+  <button class="btn btn-success" id="btnExport" disabled>⬇️ تصدير PDF</button>
+</div>
+
+<!-- نافذة الكاميرا -->
+<div id="cameraWrap">
+  <video id="cameraVideo" autoplay playsinline muted></video>
+  <div class="camera-controls">
+    <button class="cam-cancel" id="camCancel">إلغاء</button>
+    <button class="shutter" id="shutter"></button>
+    <button class="cam-cancel" id="camSwitch">🔄</button>
+  </div>
+</div>
+
+<!-- نافذة تعديل الصفحة -->
+<div class="modal" id="editModal">
+  <div class="modal-header">
+    <strong>تعديل الصفحة</strong>
+    <button class="btn btn-secondary" style="padding:8px 14px;" id="editClose">إغلاق</button>
+  </div>
+  <div class="modal-body">
+    <canvas id="editCanvas"></canvas>
+  </div>
+  <div class="filter-row" id="filterRow">
+    <button data-filter="none" class="active">أصلي</button>
+    <button data-filter="gray">رمادي</button>
+    <button data-filter="bw">أبيض/أسود</button>
+    <button data-filter="contrast">تباين عالي</button>
+    <button data-filter="bright">إشراق</button>
+  </div>
+  <div class="crop-controls">
+    <button class="btn btn-secondary" id="rotateLeft">↺ يسار</button>
+    <button class="btn btn-secondary" id="rotateRight">↻ يمين</button>
+    <button class="btn btn-secondary" id="btnAutoCrop">✂️ قص تلقائي</button>
+    <button class="btn btn-primary" id="saveEdit">💾 حفظ</button>
+  </div>
+</div>
+
+<!-- نافذة القص -->
+<div class="modal" id="cropModal">
+  <div class="modal-header">
+    <strong>قصّ الوثيقة</strong>
+    <button class="btn btn-secondary" style="padding:8px 14px;" id="cropClose">إلغاء</button>
+  </div>
+  <div class="modal-body">
+    <canvas id="cropCanvas"></canvas>
+    <div class="crop-hint">اسحب النقاط لتعديل الحدود، أو اضغط "تطبيق القص"</div>
+  </div>
+  <div class="crop-controls">
+    <button class="btn btn-secondary" id="cropReset">↺ إعادة</button>
+    <button class="btn btn-primary" id="cropApply">✂️ تطبيق القص</button>
+  </div>
+</div>
+
+<!-- نافذة OCR -->
+<div class="modal" id="ocrModal">
+  <div class="modal-header">
+    <strong>استخراج النص (OCR)</strong>
+    <button class="btn btn-secondary" style="padding:8px 14px;" id="ocrClose">إغلاق</button>
+  </div>
+  <div class="modal-body">
+    <div class="ocr-progress" id="ocrProgress">جاهز</div>
+    <textarea id="ocrText" placeholder="سيظهر النص المستخرج هنا..."></textarea>
+  </div>
+  <div class="ocr-controls">
+    <button class="btn btn-secondary" id="ocrCopy">📋 نسخ النص</button>
+    <button class="btn btn-primary" id="ocrRun">🔍 استخراج النص</button>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept="image/*" multiple class="hidden">
+<div id="saveStatus">✓ تم الحفظ</div>
+
+<script>
+(function() {
+  'use strict';
+
+  const { jsPDF } = window.jspdf;
+
+  // ===== الحالة =====
+  let pages = [];
+  let editingPageId = null;
+  let stream = null;
+  let facingMode = 'environment';
+  let editOriginalImg = null;
+  let editRotation = 0;
+  let editFilter = 'none';
+  let saveTimer = null;
+  let deferredInstallPrompt = null;
+
+  // حالة القص
+  let cropSourceCanvas = null;   // الصورة الأصلية للقص
+  let cropImageData = null;      // بيانات الصورة
+  let cropCorners = [];          // 4 نقاط: [x,y]
+  let cropDragging = -1;
+  let cropSourcePageId = null;
+
+  // حالة OCR
+  let ocrTargetPageId = null;
+
+  // ===== IndexedDB =====
+  const DB_NAME = 'ScannerAppDB';
+  const DB_VERSION = 1;
+  const STORE_PAGES = 'pages';
+  let db = null;
+
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      if (db) return resolve(db);
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = e => {
+        const d = e.target.result;
+        if (!d.objectStoreNames.contains(STORE_PAGES)) {
+          d.createObjectStore(STORE_PAGES, { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = e => { db = e.target.result; resolve(db); };
+      req.onerror = e => reject(e.target.error);
+    });
+  }
+  function dbPutPage(page) {
+    return openDB().then(d => new Promise((resolve, reject) => {
+      const tx = d.transaction(STORE_PAGES, 'readwrite');
+      tx.objectStore(STORE_PAGES).put(page);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    }));
+  }
+  function dbGetAllPages() {
+    return openDB().then(d => new Promise((resolve, reject) => {
+      const tx = d.transaction(STORE_PAGES, 'readonly');
+      const req = tx.objectStore(STORE_PAGES).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    }));
+  }
+  function dbClearAll() {
+    return openDB().then(d => new Promise((resolve, reject) => {
+      const tx = d.transaction(STORE_PAGES, 'readwrite');
+      tx.objectStore(STORE_PAGES).clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    }));
+  }
+
+  function scheduleSave() {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(async () => {
+      try {
+        await dbClearAll();
+        for (let i = 0; i < pages.length; i++) {
+          const p = pages[i];
+          await dbPutPage({ id: p.id, dataUrl: p.dataUrl, filter: p.filter, rotation: p.rotation, order: i });
+        }
+        showSaveStatus('✓ تم الحفظ');
+      } catch (err) {
+        console.error('حفظ فشل:', err);
+        showSaveStatus('⚠️ فشل الحفظ', true);
+      }
+    }, 400);
+  }
+
+  function showSaveStatus(text, isError) {
+    const el = document.getElementById('saveStatus');
+    el.textContent = text;
+    el.classList.toggle('error', !!isError);
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 1500);
+  }
+
+  // ===== DOM =====
+  const pagesGrid = document.getElementById('pagesGrid');
+  const emptyState = document.getElementById('emptyState');
+  const countLabel = document.getElementById('countLabel');
+  const btnClear = document.getElementById('btnClear');
+  const btnExport = document.getElementById('btnExport');
+  const btnCamera = document.getElementById('btnCamera');
+  const btnUpload = document.getElementById('btnUpload');
+  const btnDownloadIcon = document.getElementById('btnDownloadIcon');
+  const btnInstall = document.getElementById('btnInstall');
+  const fileInput = document.getElementById('fileInput');
+  const cameraWrap = document.getElementById('cameraWrap');
+  const cameraVideo = document.getElementById('cameraVideo');
+  const camCancel = document.getElementById('camCancel');
+  const camSwitch = document.getElementById('camSwitch');
+  const shutter = document.getElementById('shutter');
+  const editModal = document.getElementById('editModal');
+  const editCanvas = document.getElementById('editCanvas');
+  const editClose = document.getElementById('editClose');
+  const filterRow = document.getElementById('filterRow');
+  const rotateLeft = document.getElementById('rotateLeft');
+  const rotateRight = document.getElementById('rotateRight');
+  const btnAutoCrop = document.getElementById('btnAutoCrop');
+  const saveEdit = document.getElementById('saveEdit');
+
+  const cropModal = document.getElementById('cropModal');
+  const cropCanvas = document.getElementById('cropCanvas');
+  const cropClose = document.getElementById('cropClose');
+  const cropReset = document.getElementById('cropReset');
+  const cropApply = document.getElementById('cropApply');
+
+  const ocrModal = document.getElementById('ocrModal');
+  const ocrClose = document.getElementById('ocrClose');
+  const ocrText = document.getElementById('ocrText');
+  const ocrProgress = document.getElementById('ocrProgress');
+  const ocrRun = document.getElementById('ocrRun');
+  const ocrCopy = document.getElementById('ocrCopy');
+
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  function updateUI() {
+    const n = pages.length;
+    countLabel.textContent = n + ' صفحة';
+    btnClear.disabled = n === 0;
+    btnExport.disabled = n === 0;
+    emptyState.style.display = n === 0 ? 'block' : 'none';
+    pagesGrid.style.display = n === 0 ? 'none' : 'grid';
+    renderPages();
+  }
+
+  function renderPages() {
+    pagesGrid.innerHTML = '';
+    pages.forEach((p, idx) => {
+      const card = document.createElement('div');
+      card.className = 'page-card';
+      const img = document.createElement('img');
+      img.src = p.dataUrl;
+      img.alt = 'صفحة ' + (idx + 1);
+      card.appendChild(img);
+      const num = document.createElement('span');
+      num.className = 'num';
+      num.textContent = idx + 1;
+      card.appendChild(num);
+      const actions = document.createElement('div');
+      actions.className = 'page-actions';
+
+      const btnEdit = document.createElement('button');
+      btnEdit.textContent = '✏️'; btnEdit.title = 'تعديل'; btnEdit.onclick = () => openEdit(p.id);
+
+      const btnOcr = document.createElement('button');
+      btnOcr.textContent = '🔍'; btnOcr.title = 'استخراج النص'; btnOcr.onclick = () => openOCR(p.id);
+
+      const btnUp = document.createElement('button');
+      btnUp.textContent = '↑'; btnUp.onclick = () => movePage(idx, -1); btnUp.disabled = idx === 0;
+
+      const btnDown = document.createElement('button');
+      btnDown.textContent = '↓'; btnDown.onclick = () => movePage(idx, 1); btnDown.disabled = idx === pages.length - 1;
+
+      const btnDel = document.createElement('button');
+      btnDel.textContent = '🗑️'; btnDel.onclick = () => deletePage(p.id);
+
+      actions.append(btnEdit, btnOcr, btnUp, btnDown, btnDel);
+      card.appendChild(actions);
+      pagesGrid.appendChild(card);
+    });
+  }
+
+  function movePage(idx, dir) {
+    const target = idx + dir;
+    if (target < 0 || target >= pages.length) return;
+    [pages[idx], pages[target]] = [pages[target], pages[idx]];
+    updateUI(); scheduleSave();
+  }
+
+  function deletePage(id) {
+    if (!confirm('حذف هذه الصفحة؟')) return;
+    pages = pages.filter(p => p.id !== id);
+    updateUI(); scheduleSave();
+  }
+
+  function addPageFromDataUrl(dataUrl) {
+    pages.push({ id: uid(), dataUrl, filter: 'none', rotation: 0 });
+    updateUI(); scheduleSave();
+  }
+
+  // ===== الكاميرا =====
+  async function startCamera() {
+    try {
+      if (stream) stopCamera();
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: facingMode, width: { ideal: 1920 }, height: { ideal: 1080 } },
+        audio: false
+      });
+      cameraVideo.srcObject = stream;
+      cameraWrap.classList.add('active');
+    } catch (err) {
+      alert('تعذر الوصول للكاميرا: ' + err.message);
+    }
+  }
+  function stopCamera() {
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    cameraVideo.srcObject = null;
+    cameraWrap.classList.remove('active');
+  }
+  function capturePhoto() {
+    const vw = cameraVideo.videoWidth, vh = cameraVideo.videoHeight;
+    if (!vw || !vh) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = vw; canvas.height = vh;
+    canvas.getContext('2d').drawImage(cameraVideo, 0, 0, vw, vh);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+    addPageFromDataUrl(dataUrl);
+    cameraWrap.style.opacity = '0.6';
+    setTimeout(() => { cameraWrap.style.opacity = '1'; }, 120);
+  }
+
+  // ===== رفع الصور =====
+  function handleFiles(files) {
+    const list = Array.from(files).filter(f => f.type.startsWith('image/'));
+    if (!list.length) return alert('يرجى اختيار صور فقط.');
+    list.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = e => addPageFromDataUrl(e.target.result);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // ===== التعديل =====
+  function openEdit(id) {
+    const page = pages.find(p => p.id === id);
+    if (!page) return;
+    editingPageId = id;
+    editFilter = page.filter || 'none';
+    editRotation = page.rotation || 0;
+    const img = new Image();
+    img.onload = () => {
+      editOriginalImg = img;
+      applyEditToCanvas();
+      updateFilterButtons();
+      editModal.classList.add('active');
+    };
+    img.src = page.dataUrl;
+  }
+
+  function applyEditToCanvas() {
+    if (!editOriginalImg) return;
+    const img = editOriginalImg;
+    const swap = editRotation % 180 !== 0;
+    const w = swap ? img.height : img.width;
+    const h = swap ? img.width : img.height;
+    editCanvas.width = w; editCanvas.height = h;
+    const ctx = editCanvas.getContext('2d');
+    ctx.save();
+    ctx.translate(w / 2, h / 2);
+    ctx.rotate(editRotation * Math.PI / 180);
+    ctx.drawImage(img, -img.width / 2, -img.height / 2);
+    ctx.restore();
+    if (editFilter !== 'none') {
+      const imageData = ctx.getImageData(0, 0, w, h);
+      applyFilter(imageData, editFilter);
+      ctx.putImageData(imageData, 0, 0);
+    }
+  }
+
+  function applyFilter(imageData, type) {
+    const d = imageData.data;
+    for (let i = 0; i < d.length; i += 4) {
+      let r = d[i], g = d[i+1], b = d[i+2];
+      if (type === 'gray') {
+        const v = 0.299*r + 0.587*g + 0.114*b;
+        d[i] = d[i+1] = d[i+2] = v;
+      } else if (type === 'bw') {
+        const v = 0.299*r + 0.587*g + 0.114*b;
+        const t = v > 128 ? 255 : 0;
+        d[i] = d[i+1] = d[i+2] = t;
+      } else if (type === 'contrast') {
+        const f = 1.8;
+        const adjust = v => Math.max(0, Math.min(255, (v - 128) * f + 128));
+        d[i] = adjust(r); d[i+1] = adjust(g); d[i+2] = adjust(b);
+      } else if (type === 'bright') {
+        const adj = v => Math.max(0, Math.min(255, v + 40));
+        d[i] = adj(r); d[i+1] = adj(g); d[i+2] = adj(b);
+      }
+    }
+  }
+
+  function updateFilterButtons() {
+    filterRow.querySelectorAll('button').forEach(b => {
+      b.classList.toggle('active', b.dataset.filter === editFilter);
+    });
+  }
+
+  function saveEdit() {
+    if (!editingPageId) return;
+    const page = pages.find(p => p.id === editingPageId);
+    if (!page) return;
+    page.dataUrl = editCanvas.toDataURL('image/jpeg', 0.92);
+    page.filter = editFilter;
+    page.rotation = editRotation;
+    closeEdit(); updateUI(); scheduleSave();
+  }
+
+  function closeEdit() {
+    editModal.classList.remove('active');
+    editingPageId = null;
+    editOriginalImg = null;
+  }
+
+  // ===== اكتشاف الحواف التلقائي + القص =====
+  btnAutoCrop.onclick = () => {
+    if (!editOriginalImg) return;
+    // نجهّز نسخة من الصورة الحالية للقص
+    const srcCanvas = document.createElement('canvas');
+    // نستخدم أبعاد الصورة الأصلية (بعد التدوير إن وُجد)
+    const swap = editRotation % 180 !== 0;
+    const w = swap ? editOriginalImg.height : editOriginalImg.width;
+    const h = swap ? editOriginalImg.width : editOriginalImg.height;
+    srcCanvas.width = w; srcCanvas.height = h;
+    const ctx = srcCanvas.getContext('2d');
+    ctx.save();
+    ctx.translate(w/2, h/2);
+    ctx.rotate(editRotation * Math.PI / 180);
+    ctx.drawImage(editOriginalImg, -editOriginalImg.width/2, -editOriginalImg.height/2);
+    ctx.restore();
+
+    cropSourceCanvas = srcCanvas;
+    cropSourcePageId = editingPageId;
+
+    // نكتشف الحواف تلقائياً على نسخة مصغّرة
+    const corners = detectDocumentCorners(srcCanvas);
+    cropCorners = corners;
+
+    openCropModal();
+  };
+
+  function detectDocumentCorners(srcCanvas) {
+    // نعمل على نسخة مصغّرة لتسريع المعالجة
+    const maxDim = 400;
+    const scale = Math.min(1, maxDim / Math.max(srcCanvas.width, srcCanvas.height));
+    const sw = Math.round(srcCanvas.width * scale);
+    const sh = Math.round(srcCanvas.height * scale);
+
+    const small = document.createElement('canvas');
+    small.width = sw; small.height = sh;
+    const sctx = small.getContext('2d');
+    sctx.drawImage(srcCanvas, 0, 0, sw, sh);
+    const imgData = sctx.getImageData(0, 0, sw, sh);
+    const data = imgData.data;
+
+    // 1) تحويل لرمادي + عتبة (Otsu مبسّط)
+    const gray = new Uint8Array(sw * sh);
+    let sum = 0;
+    for (let i = 0; i < sw * sh; i++) {
+      const j = i * 4;
+      const v = (0.299*data[j] + 0.587*data[j+1] + 0.114*data[j+2]) | 0;
+      gray[i] = v;
+      sum += v;
+    }
+    const mean = sum / (sw * sh);
+
+    // 2) نبحث عن أكبر مستطيل/رباعي "فاتح" على خلفية داكنة
+    // نستخدم أسلوب: نأخذ الحدود الفاتحة (الورقة عادة أفتح من الخلفية)
+    // نبني قناع: 1 = فاتح (ورقة محتملة)، 0 = داكن
+    const threshold = Math.min(200, Math.max(100, mean + 20));
+    const mask = new Uint8Array(sw * sh);
+    for (let i = 0; i < sw * sh; i++) {
+      mask[i] = gray[i] > threshold ? 1 : 0;
+    }
+
+    // 3) ننظّف القناع: نبحث عن أكبر منطقة متصلة تقريباً (BFS)
+    // بدلاً من BFS كامل، نأخذ عينات على الحواف الأربعة:
+    // نبحث عن أول بكسل فاتح من كل اتجاه (أعلى/أسفل/يسار/يمين) لكل صف/عمود
+    // ونأخذ المتوسط لإيجاد زوايا تقريبية.
+
+    // طريقة عملية: لكل صف نجد أول وآخر بكسل فاتح؛ لكل عمود نفس الشيء.
+    // ثم نأخذ الزوايا الأربع كتقاطع تقريبي.
+
+    function findFirstFromTop(x) {
+      for (let y = 0; y < sh; y++) if (mask[y*sw + x]) return y;
+      return -1;
+    }
+    function findFirstFromBottom(x) {
+      for (let y = sh - 1; y >= 0; y--) if (mask[y*sw + x]) return y;
+      return -1;
+    }
+    function findFirstFromLeft(y) {
+      for (let x = 0; x < sw; x++) if (mask[y*sw + x]) return x;
+      return -1;
+    }
+    function findFirstFromRight(y) {
+      for (let x = sw - 1; x >= 0; x--) if (mask[y*sw + x]) return x;
+      return -1;
+    }
+
+    // نجمع نقاط الحدود العلوية/السفلية/اليسرى/اليمنى
+    const topPts = [], bottomPts = [], leftPts = [], rightPts = [];
+    const stepX = Math.max(1, Math.floor(sw / 40));
+    const stepY = Math.max(1, Math.floor(sh / 40));
+
+    for (let x = 0; x < sw; x += stepX) {
+      const t = findFirstFromTop(x);
+      if (t >= 0) topPts.push({x, y: t});
+      const b = findFirstFromBottom(x);
+      if (b >= 0) bottomPts.push({x, y: b});
+    }
+    for (let y = 0; y < sh; y += stepY) {
+      const l = findFirstFromLeft(y);
+      if (l >= 0) leftPts.push({x: l, y});
+      const r = findFirstFromRight(y);
+      if (r >= 0) rightPts.push({x: r, y});
+    }
+
+    // نستخدم خطوط الانحدار لإيجاد الزوايا الأربع كتقاطعات
+    function fitLine(pts) {
+      if (pts.length < 2) return null;
+      // نأخذ نقاطاً متطرفة لتقليل الضوضاء
+      let sx=0, sy=0, sxx=0, sxy=0;
+      const n = pts.length;
+      for (const p of pts) { sx += p.x; sy += p.y; sxx += p.x*p.x; sxy += p.x*p.y; }
+      const denom = n*sxx - sx*sx;
+      if (Math.abs(denom) < 1e-6) return null;
+      const m = (n*sxy - sx*sy) / denom;
+      const c = (sy - m*sx) / n;
+      return { m, c }; // y = m x + c
+    }
+
+    // عمودي: x = m' y + c'
+    function fitLineVertical(pts) {
+      const swapped = pts.map(p => ({x: p.y, y: p.x}));
+      const line = fitLine(swapped);
+      if (!line) return null;
+      // x = line.m * y + line.c
+      return { m: line.m, c: line.c };
+    }
+
+    const topLine = fitLine(topPts);
+    const bottomLine = fitLine(bottomPts);
+    const leftLine = fitLineVertical(leftPts);
+    const rightLine = fitLineVertical(rightPts);
+
+    function intersect(lineH, lineV) {
+      // y = m1 x + c1 ; x = m2 y + c2
+      const m1 = lineH.m, c1 = lineH.c;
+      const m2 = lineV.m, c2 = lineV.c;
+      const denom = 1 - m1*m2;
+      if (Math.abs(denom) < 1e-6) return null;
+      const y = (m1*c2 + c1) / denom;
+      const x = m2*y + c2;
+      return { x, y };
+    }
+
+    let corners = null;
+    if (topLine && bottomLine && leftLine && rightLine) {
+      const tl = intersect(topLine, leftLine);
+      const tr = intersect(topLine, rightLine);
+      const bl = intersect(bottomLine, leftLine);
+      const br = intersect(bottomLine, rightLine);
+      if (tl && tr && bl && br) {
+        corners = [tl, tr, br, bl];
+      }
+    }
+
+    // إذا فشل الاكتشاف، نستخدم المستطيل الكامل
+    if (!corners) {
+      corners = [
+        {x: 0, y: 0}, {x: sw-1, y: 0}, {x: sw-1, y: sh-1}, {x: 0, y: sh-1}
+      ];
+    }
+
+    // نوسّع الزوايا قليلاً لنضمن عدم قص المحتوى
+    // ونحوّلها إلى إحداثيات الصورة الأصلية
+    const margin = 0.02; // 2%
+    corners = corners.map(p => {
+      const x = Math.max(0, Math.min(sw, p.x));
+      const y = Math.max(0, Math.min(sh, p.y));
+      return {
+        x: Math.round(x / scale),
+        y: Math.round(y / scale)
+      };
+    });
+
+    // نضمن ترتيب: TL, TR, BR, BL
+    return orderCorners(corners);
+  }
+
+  function orderCorners(pts) {
+    // نرتب بحسب: أعلى-يسار، أعلى-يمين، أسفل-يمين، أسفل-يسار
+    const sorted = [...pts];
+    const sum = p => p.x + p.y;
+    const diff = p => p.x - p.y;
+    sorted.sort((a, b) => sum(a) - sum(b));
+    const tl = sorted[0];
+    const br = sorted[sorted.length - 1];
+    sorted.sort((a, b) => diff(a) - diff(b));
+    const bl = sorted[0];
+    const tr = sorted[sorted.length - 1];
+    return [tl, tr, br, bl];
+  }
+
+  // ===== مودال القص =====
+  function openCropModal() {
+    // نرسم الصورة مع النقاط
+    const ctx = cropCanvas.getContext('2d');
+    const maxW = Math.min(window.innerWidth - 24, 900);
+    const maxH = window.innerHeight * 0.55;
+    const ratio = Math.min(maxW / cropSourceCanvas.width, maxH / cropSourceCanvas.height, 1);
+    cropCanvas.width = Math.round(cropSourceCanvas.width * ratio);
+    cropCanvas.height = Math.round(cropSourceCanvas.height * ratio);
+    cropCanvas._ratio = ratio;
+
+    // نحفظ النقاط بنسبة للصورة المصغّرة
+    cropCanvas._cornersSmall = cropCorners.map(p => ({
+      x: p.x * ratio, y: p.y * ratio
+    }));
+
+    drawCropCanvas();
+    cropModal.classList.add('active');
+  }
+
+  function drawCropCanvas() {
+    const ctx = cropCanvas.getContext('2d');
+    const ratio = cropCanvas._ratio;
+    ctx.clearRect(0, 0, cropCanvas.width, cropCanvas.height);
+    ctx.drawImage(cropSourceCanvas, 0, 0, cropCanvas.width, cropCanvas.height);
+
+    const corners = cropCanvas._cornersSmall;
+    // تعتيم خارج الرباعي
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.beginPath();
+    ctx.rect(0, 0, cropCanvas.width, cropCanvas.height);
+    ctx.moveTo(corners[0].x, corners[0].y);
+    for (let i = 1; i < 4; i++) ctx.lineTo(corners[i].x, corners[i].y);
+    ctx.closePath();
+    ctx.fill('evenodd');
+    ctx.restore();
+
+    // رسم الحدود
+    ctx.strokeStyle = '#2d7ff9';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(corners[0].x, corners[0].y);
+    for (let i = 1; i < 4; i++) ctx.lineTo(corners[i].x, corners[i].y);
+    ctx.closePath();
+    ctx.stroke();
+
+    // رسم النقاط
+    corners.forEach((p, i) => {
+      ctx.fillStyle = '#ffcc00';
+      ctx.strokeStyle = '#1a1a1a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+  }
+
+  function getCanvasPoint(e) {
+    const rect = cropCanvas.getBoundingClientRect();
+    const scaleX = cropCanvas.width / rect.width;
+    const scaleY = cropCanvas.height / rect.height;
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: (clientX - rect.left) * scaleX,
+      y: (clientY - rect.top) * scaleY
+    };
+  }
+
+  function findNearestCorner(p) {
+    const corners = cropCanvas._cornersSmall;
+    let best = -1, bestDist = 30;
+    corners.forEach((c, i) => {
+      const d = Math.hypot(c.x - p.x, c.y - p.y);
+      if (d < bestDist) { bestDist = d; best = i; }
+    });
+    return best;
+  }
+
+  cropCanvas.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    const p = getCanvasPoint(e);
+    const idx = findNearestCorner(p);
+    if (idx >= 0) {
+      cropDragging = idx;
+      cropCanvas.setPointerCapture(e.pointerId);
+    }
+  });
+  cropCanvas.addEventListener('pointermove', e => {
+    if (cropDragging < 0) return;
+    e.preventDefault();
+    const p = getCanvasPoint(e);
+    cropCanvas._cornersSmall[cropDragging] = {
+      x: Math.max(0, Math.min(cropCanvas.width, p.x)),
+      y: Math.max(0, Math.min(cropCanvas.height, p.y))
+    };
+    drawCropCanvas();
+  });
+  cropCanvas.addEventListener('pointerup', e => {
+    cropDragging = -1;
+  });
+  cropCanvas.addEventListener('pointercancel', e => {
+    cropDragging = -1;
+  });
+
+  cropClose.onclick = () => {
+    cropModal.classList.remove('active');
+    cropSourceCanvas = null;
+  };
+
+  cropReset.onclick = () => {
+    // إعادة الاكتشاف التلقائي
+    const corners = detectDocumentCorners(cropSourceCanvas);
+    const ratio = cropCanvas._ratio;
+    cropCanvas._cornersSmall = corners.map(p => ({ x: p.x * ratio, y: p.y * ratio }));
+    drawCropCanvas();
+  };
+
+  cropApply.onclick = () => {
+    // نحصل على الزوايا بإحداثيات الصورة الأصلية
+    const ratio = cropCanvas._ratio;
+    const corners = cropCanvas._cornersSmall.map(p => ({
+      x: p.x / ratio, y: p.y / ratio
+    }));
+
+    // نرسم الصورة المقصوصة مع تصحيح المنظور (perspective warp)
+    const outCanvas = warpPerspective(cropSourceCanvas, corners);
+    const dataUrl = outCanvas.toDataURL('image/jpeg', 0.92);
+
+    // نحدّث الصفحة المستهدفة
+    const page = pages.find(p => p.id === cropSourcePageId);
+    if (page) {
+      page.dataUrl = dataUrl;
+      page.filter = 'none';
+      page.rotation = 0;
+    }
+
+    cropModal.classList.remove('active');
+    cropSourceCanvas = null;
+
+    // نغلق التعديل ونعيد فتحه بالصورة الجديدة
+    closeEdit();
+    updateUI();
+    scheduleSave();
+    showSaveStatus('✓ تم القص');
+  };
+
+  // ===== تصحيح المنظور (Perspective Warp) =====
+  function warpPerspective(srcCanvas, corners) {
+    // نحسب أبعاد الإخراج: نأخذ أقصى عرض/ارتفاع بين الأضلاع
+    const [tl, tr, br, bl] = corners;
+    const wTop = Math.hypot(tr.x - tl.x, tr.y - tl.y);
+    const wBottom = Math.hypot(br.x - bl.x, br.y - bl.y);
+    const hLeft = Math.hypot(bl.x - tl.x, bl.y - tl.y);
+    const hRight = Math.hypot(br.x - tr.x, br.y - tr.y);
+    const outW = Math.round(Math.max(wTop, wBottom));
+    const outH = Math.round(Math.max(hLeft, hRight));
+
+    if (outW < 10 || outH < 10) {
+      // احتياطي: نرجع الصورة كما هي
+      return srcCanvas;
+    }
+
+    // نحسب مصفوفة التحويل من المستطيل (0,0)-(outW,outH) إلى الرباعي
+    const srcPts = [
+      [0, 0], [outW, 0], [outW, outH], [0, outH]
+    ];
+    const dstPts = [
+      [tl.x, tl.y], [tr.x, tr.y], [br.x, br.y], [bl.x, bl.y]
+    ];
+    const matrix = solvePerspective(srcPts, dstPts);
+
+    // نرسم الصورة الناتجة عبر تحويل بكسل-ببكسل (أو نستخدم canvas transform تقريبي)
+    // للسرعة والدقة، نستخدم رسم عكسي: لكل بكسل في الإخراج نجد موقعه في المصدر
+    const srcCtx = srcCanvas.getContext('2d');
+    const srcData = srcCtx.getImageData(0, 0, srcCanvas.width, srcCanvas.height);
+
+    const outCanvas = document.createElement('canvas');
+    outCanvas.width = outW; outCanvas.height = outH;
+    const outCtx = outCanvas.getContext('2d');
+    const outImage = outCtx.createImageData(outW, outH);
+
+    const sw = srcCanvas.width, sh = srcCanvas.height;
+
+    for (let y = 0; y < outH; y++) {
+      for (let x = 0; x < outW; x++) {
+        const u = x / outW, v = y / outH;
+        // نحسب الإحداثيات في المصدر بالتحويل المنظوري
+        const denom = matrix[6]*u + matrix[7]*v + 1;
+        const sx = (matrix[0]*u + matrix[1]*v + matrix[2]) / denom;
+        const sy = (matrix[3]*u + matrix[4]*v + matrix[5]) / denom;
+
+        const ix = Math.round(sx), iy = Math.round(sy);
+        const outIdx = (y * outW + x) * 4;
+        if (ix >= 0 && ix < sw && iy >= 0 && iy < sh) {
+          const srcIdx = (iy * sw + ix) * 4;
+          outImage.data[outIdx] = srcData.data[srcIdx];
+          outImage.data[outIdx+1] = srcData.data[srcIdx+1];
+          outImage.data[outIdx+2] = srcData.data[srcIdx+2];
+          outImage.data[outIdx+3] = 255;
+        }
+      }
+    }
+    outCtx.putImageData(outImage, 0, 0);
+    return outCanvas;
+  }
+
+  function solvePerspective(src, dst) {
+    // نحل نظام 8 معادلات لإيجاد مصفوفة 3x3 (h33 = 1)
+    // src: 4 نقاط (u,v) -> dst: 4 نقاط (x,y)
+    const A = [];
+    const b = [];
+    for (let i = 0; i < 4; i++) {
+      const u = src[i][0], v = src[i][1];
+      const x = dst[i][0], y = dst[i][1];
+      A.push([u, v, 1, 0, 0, 0, -u*x, -v*x]);
+      b.push(x);
+      A.push([0, 0, 0, u, v, 1, -u*y, -v*y]);
+      b.push(y);
+    }
+    // Gaussian elimination
+    const n = 8;
+    for (let i = 0; i < n; i++) {
+      // pivot
+      let maxRow = i;
+      for (let k = i+1; k < n; k++) {
+        if (Math.abs(A[k][i]) > Math.abs(A[maxRow][i])) maxRow = k;
+      }
+      [A[i], A[maxRow]] = [A[maxRow], A[i]];
+      [b[i], b[maxRow]] = [b[maxRow], b[i]];
+
+      const pivot = A[i][i];
+      if (Math.abs(pivot) < 1e-12) continue;
+      for (let k = i+1; k < n; k++) {
+        const factor = A[k][i] / pivot;
+        for (let j = i; j < n; j++) A[k][j] -= factor * A[i][j];
+        b[k] -= factor * b[i];
+      }
+    }
+    // back substitution
+    const x = new Array(n).fill(0);
+    for (let i = n-1; i >= 0; i--) {
+      let sum = b[i];
+      for (let j = i+1; j < n; j++) sum -= A[i][j] * x[j];
+      x[i] = Math.abs(A[i][i]) > 1e-12 ? sum / A[i][i] : 0;
+    }
+    // نرجع مصفوفة [a,b,c,d,e,f,g,h]
+    // ملاحظة: نحن حللنا التحويل من (u,v) في الإخراج إلى (x,y) في المصدر
+    // إذاً المصفوفة التي حصلنا عليها هي من الإخراج -> المصدر، وهذا ما نريده
+    // لكن الدالة solvePerspective تستقبل src=الإخراج، dst=المصدر
+    return x;
+  }
+
+  // ===== OCR =====
+  function openOCR(pageId) {
+    ocrTargetPageId = pageId;
+    ocrText.value = '';
+    ocrProgress.textContent = 'جاهز — اضغط "استخراج النص"';
+    ocrModal.classList.add('active');
+  }
+
+  ocrClose.onclick = () => ocrModal.classList.remove('active');
+
+  ocrRun.onclick = async () => {
+    const page = pages.find(p => p.id === ocrTargetPageId);
+    if (!page) return;
+    if (!window.Tesseract) {
+      ocrProgress.textContent = '⚠️ مكتبة Tesseract غير محمّلة';
+      return;
+    }
+    ocrRun.disabled = true;
+    ocrProgress.textContent = '⏳ جاري تحميل اللغة...';
+
+    try {
+      const img = new Image();
+      await new Promise((res, rej) => {
+        img.onload = res; img.onerror = rej; img.src = page.dataUrl;
+      });
+      const result = await window.Tesseract.recognize(
+        img,
+        'ara+eng',
+        {
+          logger: m => {
+            if (m.status === 'recognizing text') {
+              ocrProgress.textContent = '⏳ جاري الاستخراج... ' + Math.round(m.progress * 100) + '%';
+            } else if (m.status) {
+              ocrProgress.textContent = '⏳ ' + m.status;
+            }
+          }
+        }
+      );
+      ocrText.value = result.data.text.trim();
+      ocrProgress.textContent = '✓ تم الاستخراج';
+    } catch (err) {
+      console.error(err);
+      ocrProgress.textContent = '⚠️ خطأ: ' + err.message;
+    } finally {
+      ocrRun.disabled = false;
+    }
+  };
+
+  ocrCopy.onclick = async () => {
+    if (!ocrText.value) return;
+    try {
+      await navigator.clipboard.writeText(ocrText.value);
+      showSaveStatus('✓ تم نسخ النص');
+    } catch (err) {
+      ocrText.select();
+      document.execCommand('copy');
+      showSaveStatus('✓ تم نسخ النص');
+    }
+  };
+
+  // ===== تصدير PDF =====
+  async function exportPDF() {
+    if (!pages.length) return;
+    btnExport.disabled = true;
+    btnExport.textContent = '⏳ جاري التصدير...';
+    try {
+      const loaded = await Promise.all(pages.map(p => new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve({ img, page: p });
+        img.onerror = reject;
+        img.src = p.dataUrl;
+      })));
+      let pdf = null;
+      for (let i = 0; i < loaded.length; i++) {
+        const { img } = loaded[i];
+        const imgRatio = img.width / img.height;
+        const isLandscape = imgRatio > 1;
+        const pageW = isLandscape ? 297 : 210;
+        const pageH = isLandscape ? 210 : 297;
+        if (!pdf) pdf = new jsPDF({ unit: 'mm', format: [pageW, pageH], orientation: isLandscape ? 'landscape' : 'portrait' });
+        else pdf.addPage([pageW, pageH], isLandscape ? 'landscape' : 'portrait');
+        const margin = 8;
+        const availW = pageW - margin * 2, availH = pageH - margin * 2;
+        let drawW = availW, drawH = availW / imgRatio;
+        if (drawH > availH) { drawH = availH; drawW = availH * imgRatio; }
+        const x = (pageW - drawW) / 2, y = (pageH - drawH) / 2;
+        pdf.addImage(img, 'JPEG', x, y, drawW, drawH, undefined, 'FAST');
+      }
+      const filename = 'scan_' + new Date().toISOString().slice(0,19).replace(/[:T]/g, '-') + '.pdf';
+      pdf.save(filename);
+    } catch (err) {
+      alert('حدث خطأ أثناء التصدير: ' + err.message);
+    } finally {
+      btnExport.disabled = false;
+      btnExport.textContent = '⬇️ تصدير PDF';
+    }
+  }
+
+  // ===== تنزيل أيقونة التطبيق =====
+  btnDownloadIcon.onclick = async () => {
+    try {
+      const res = await fetch('icon.png', { cache: 'no-store' });
+      if (!res.ok) throw new Error('الصورة غير موجودة');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'SCAN-PDF-PRO-icon.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showSaveStatus('✓ تم تنزيل الأيقونة');
+    } catch (err) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#0b3d91"/>
+              <stop offset="1" stop-color="#00205b"/>
+            </linearGradient>
+            <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffe066"/>
+              <stop offset="1" stop-color="#ff9900"/>
+            </linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+          <rect x="70" y="60" width="372" height="300" rx="26" fill="none" stroke="#38bdf8" stroke-width="14"/>
+          <rect x="120" y="130" width="210" height="160" rx="14" fill="#f8fafc"/>
+          <rect x="145" y="155" width="160" height="14" rx="7" fill="#94a3b8"/>
+          <rect x="145" y="182" width="120" height="14" rx="7" fill="#94a3b8"/>
+          <rect x="145" y="209" width="140" height="14" rx="7" fill="#94a3b8"/>
+          <path d="M350 140 h90 l40 40 v170 a20 20 0 0 1 -20 20 h-110 a20 20 0 0 1 -20 -20 v-190 a20 20 0 0 1 20 -20 z" fill="#e11d48"/>
+          <text x="375" y="300" font-family="Arial Black, Arial" font-size="64" font-weight="900" fill="#fff" text-anchor="middle">PDF</text>
+          <text x="256" y="430" font-family="Arial Black, Arial" font-size="74" font-weight="900" fill="url(#gold)" text-anchor="middle">SCAN-PDF</text>
+        </svg>`;
+      const blob = new Blob([svg], { type: 'image/svg+xml' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'SCAN-PDF-PRO-icon.svg';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showSaveStatus('✓ تم تنزيل الأيقونة (SVG)');
+    }
+  };
+
+  // ===== تثبيت PWA =====
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+  });
+
+  btnInstall.onclick = async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (outcome === 'accepted') showSaveStatus('✓ تم تثبيت التطبيق');
+    } else {
+      alert(
+        'للتثبيت على الجوال:\n\n' +
+        '• أندرويد (Chrome): اضغط قائمة ⋮ ثم "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".\n' +
+        '• آيفون (Safari): اضغط زر المشاركة ⎋ ثم "إضافة إلى الشاشة الرئيسية".\n\n' +
+        'ملاحظة: يجب أن يكون الموقع مفتوحاً عبر HTTPS.'
+      );
+    }
+  };
+
+  // ===== ربط الأحداث =====
+  btnCamera.onclick = startCamera;
+  btnUpload.onclick = () => fileInput.click();
+  fileInput.onchange = e => { handleFiles(e.target.files); fileInput.value = ''; };
+  camCancel.onclick = stopCamera;
+  shutter.onclick = capturePhoto;
+  camSwitch.onclick = () => {
+    facingMode = facingMode === 'environment' ? 'user' : 'environment';
+    startCamera();
+  };
+  editClose.onclick = closeEdit;
+  rotateLeft.onclick = () => { editRotation = (editRotation - 90 + 360) % 360; applyEditToCanvas(); };
+  rotateRight.onclick = () => { editRotation = (editRotation + 90) % 360; applyEditToCanvas(); };
+  saveEdit.onclick = saveEdit;
+  filterRow.querySelectorAll('button').forEach(b => {
+    b.onclick = () => { editFilter = b.dataset.filter; updateFilterButtons(); applyEditToCanvas(); };
+  });
+  btnClear.onclick = async () => {
+    if (confirm('حذف جميع الصفحات؟')) {
+      pages = []; updateUI();
+      try { await dbClearAll(); showSaveStatus('✓ تم مسح الكل'); }
+      catch (err) { showSaveStatus('⚠️ فشل المسح', true); }
+    }
+  };
+  btnExport.onclick = exportPDF;
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (cameraWrap.classList.contains('active')) stopCamera();
+      if (editModal.classList.contains('active')) closeEdit();
+      if (cropModal.classList.contains('active')) cropClose.onclick();
+      if (ocrModal.classList.contains('active')) ocrClose.onclick();
+    }
+  });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW فشل:', err));
+    });
+  }
+
+  async function init() {
+    updateUI();
+    try {
+      const saved = await dbGetAllPages();
+      if (saved.length) {
+        saved.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+        pages = saved.map(p => ({
+          id: p.id, dataUrl: p.dataUrl,
+          filter: p.filter || 'none', rotation: p.rotation || 0
+        }));
+        updateUI();
+        showSaveStatus('✓ تم استعادة ' + pages.length + ' صفحة');
+      }
+    } catch (err) {
+      console.error('فشل استعادة الصفحات:', err);
+    }
+  }
+  init();
+})();
+</script>
+</body>
+</html>
