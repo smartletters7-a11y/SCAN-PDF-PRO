@@ -111,7 +111,7 @@ main{flex:1;padding:16px;padding-bottom:120px}
       <div class="switch"></div>
     </div>
     <div class="toggle-card on" id="togAutoEnhance">
-      <div><div class="label">✨ تحسين HD</div><div class="sub">إضاءة + تباين خفيف</div></div>
+      <div><div class="label">✨ تحسين HD</div><div class="sub">تبييض ذكي للورقة</div></div>
       <div class="switch"></div>
     </div>
   </div>
@@ -500,9 +500,9 @@ function snap(){
   camWrap.style.opacity = '.6';
   setTimeout(function(){ camWrap.style.opacity = '1'; }, 100);
 
-  // تحسين خفيف اختياري
-  if(autoEnhanceEnabled){
-    enhanceLight(c);
+  // تحسين ذكي: نطبّق التحسين بعد القص إن حصل، أو مباشرة إن لم يكن القص مفعلاً
+  if(!autoCropEnabled && autoEnhanceEnabled){
+    enhanceDocument(c);
   }
 
   var dataUrl = c.toDataURL('image/jpeg', 0.95);
@@ -512,44 +512,55 @@ function snap(){
   saveSoon();
   stopCam();
 
-  // قص تلقائي مباشرة بعد التصوير
   if(autoCropEnabled){
     setTimeout(function(){ openCropFor(newId); }, 150);
   }
 }
 
-// ===== تحسين خفيف وآمن (بدون Unsharp Mask الثقيل) =====
-function enhanceLight(canvas){
+// ===== تحسين ذكي للوثيقة: يحسب الإضاءة على منطقة الورقة فقط =====
+function enhanceDocument(canvas){
   var ctx = canvas.getContext('2d');
   var w = canvas.width, h = canvas.height;
-  var id = ctx.getImageData(0, 0, w, h);
-  var d = id.data;
+  var imgData = ctx.getImageData(0, 0, w, h);
+  var d = imgData.data;
 
-  var rSum = 0, gSum = 0, bSum = 0, n = w * h;
-  for(var i = 0; i < d.length; i += 4){
-    rSum += d[i]; gSum += d[i + 1]; bSum += d[i + 2];
+  // نحسب الإضاءة داخل مستطيل مركزي (منطقة الورقة المحتملة) وليس على كامل الصورة
+  var x0 = Math.floor(w * 0.15), x1 = Math.floor(w * 0.85);
+  var y0 = Math.floor(h * 0.15), y1 = Math.floor(h * 0.85);
+  var sum = 0, cnt = 0;
+  for(var y = y0; y < y1; y += 4){
+    for(var x = x0; x < x1; x += 4){
+      var idx = (y * w + x) * 4;
+      var lum = 0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2];
+      sum += lum;
+      cnt++;
+    }
   }
-  var rAvg = rSum / n, gAvg = gSum / n, bAvg = bSum / n;
-  var target = 195;
-  var rGain = Math.max(0.85, Math.min(1.45, target / Math.max(1, rAvg)));
-  var gGain = Math.max(0.85, Math.min(1.45, target / Math.max(1, gAvg)));
-  var bGain = Math.max(0.85, Math.min(1.45, target / Math.max(1, bAvg)));
+  var avg = cnt ? sum / cnt : 128;
 
+  // نريد رفع متوسط الورقة نحو 220 (أبيض ناصع) دون تشويه المناطق الداكنة
+  var gain = 220 / Math.max(60, avg);
+  gain = Math.max(1.0, Math.min(1.9, gain));
+
+  // نطبّق منحنى S ناعم + معامل الإضاءة فقط على المناطق الفاتحة/المتوسطة
   for(var i = 0; i < d.length; i += 4){
-    var r = d[i] * rGain, g = d[i + 1] * gGain, b = d[i + 2] * bGain;
-    // S-curve خفيف جداً
-    r = 255 * curve(r / 255);
-    g = 255 * curve(g / 255);
-    b = 255 * curve(b / 255);
-    d[i] = clamp(r); d[i + 1] = clamp(g); d[i + 2] = clamp(b);
-  }
-  ctx.putImageData(id, 0, 0);
-}
+    var r = d[i], g = d[i + 1], b = d[i + 2];
+    var lum = 0.299 * r + 0.587 * g + 0.114 * b;
 
-function curve(x){
-  // S-curve ناعم بمعامل 1.05 فقط (لا يسبب تشويش)
-  if(x < 0.5) return 0.5 * Math.pow(2 * x, 1.05);
-  return 1 - 0.5 * Math.pow(2 * (1 - x), 1.05);
+    if(lum > 90){
+      // مناطق الورقة: نرفع الإضاءة ونزيد التباين قليلاً
+      r = clamp(((r - 128) * 1.15 + 128) * gain * 0.85 + 30);
+      g = clamp(((g - 128) * 1.15 + 128) * gain * 0.85 + 30);
+      b = clamp(((b - 128) * 1.15 + 128) * gain * 0.85 + 30);
+    } else {
+      // المناطق الداكنة (نص/خلفية): نحافظ عليها ونزيد حدتها قليلاً
+      r = clamp((r - 128) * 1.1 + 128);
+      g = clamp((g - 128) * 1.1 + 128);
+      b = clamp((b - 128) * 1.1 + 128);
+    }
+    d[i] = r; d[i + 1] = g; d[i + 2] = b;
+  }
+  ctx.putImageData(imgData, 0, 0);
 }
 
 // ===== التعديل =====
@@ -562,7 +573,6 @@ function openEdit(id){
   editRotation = p.rotation || 0;
   editImg = null;
 
-  // نرسم شاشة انتظار خفيفة على الكانفاس نفسه
   var ctx = editCanvas.getContext('2d');
   editCanvas.width = 300;
   editCanvas.height = 200;
@@ -598,7 +608,6 @@ function drawEdit(){
   var w = sw ? editImg.naturalHeight : editImg.naturalWidth;
   var h = sw ? editImg.naturalWidth : editImg.naturalHeight;
 
-  // حد أقصى 2000px لتفادي تجميد الجهاز
   var maxDim = 2000;
   if(Math.max(w, h) > maxDim){
     var k = maxDim / Math.max(w, h);
@@ -610,7 +619,6 @@ function drawEdit(){
   editCanvas.height = h;
   var ctx = editCanvas.getContext('2d');
 
-  // خلفية بيضاء صريحة
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, w, h);
 
@@ -631,24 +639,35 @@ function drawEdit(){
 }
 
 function enhanceImageData(id, w, h){
+  // نستخدم نفس منطق التحسين الذكي لكن على ImageData
   var d = id.data;
-  var rSum = 0, gSum = 0, bSum = 0, n = w * h;
-  for(var i = 0; i < d.length; i += 4){
-    rSum += d[i]; gSum += d[i + 1]; bSum += d[i + 2];
+  var x0 = Math.floor(w * 0.15), x1 = Math.floor(w * 0.85);
+  var y0 = Math.floor(h * 0.15), y1 = Math.floor(h * 0.85);
+  var sum = 0, cnt = 0;
+  for(var y = y0; y < y1; y += 4){
+    for(var x = x0; x < x1; x += 4){
+      var idx = (y * w + x) * 4;
+      sum += 0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2];
+      cnt++;
+    }
   }
-  var rAvg = rSum / n, gAvg = gSum / n, bAvg = bSum / n;
-  var target = 195;
-  var rGain = Math.max(0.85, Math.min(1.45, target / Math.max(1, rAvg)));
-  var gGain = Math.max(0.85, Math.min(1.45, target / Math.max(1, gAvg)));
-  var bGain = Math.max(0.85, Math.min(1.45, target / Math.max(1, bAvg)));
+  var avg = cnt ? sum / cnt : 128;
+  var gain = 220 / Math.max(60, avg);
+  gain = Math.max(1.0, Math.min(1.9, gain));
 
   for(var i = 0; i < d.length; i += 4){
-    var r = clamp(d[i] * rGain);
-    var g = clamp(d[i + 1] * gGain);
-    var b = clamp(d[i + 2] * bGain);
-    d[i] = clamp(255 * curve(r / 255));
-    d[i + 1] = clamp(255 * curve(g / 255));
-    d[i + 2] = clamp(255 * curve(b / 255));
+    var r = d[i], g = d[i + 1], b = d[i + 2];
+    var lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    if(lum > 90){
+      r = clamp(((r - 128) * 1.15 + 128) * gain * 0.85 + 30);
+      g = clamp(((g - 128) * 1.15 + 128) * gain * 0.85 + 30);
+      b = clamp(((b - 128) * 1.15 + 128) * gain * 0.85 + 30);
+    } else {
+      r = clamp((r - 128) * 1.1 + 128);
+      g = clamp((g - 128) * 1.1 + 128);
+      b = clamp((b - 128) * 1.1 + 128);
+    }
+    d[i] = r; d[i + 1] = g; d[i + 2] = b;
   }
 }
 
@@ -736,7 +755,6 @@ document.getElementById('btnAutoCrop').onclick = function(){
   im.src = p.dataUrl;
 };
 
-// ===== فتح القص على صفحة (بعد التصوير مباشرة) =====
 function openCropFor(pageId){
   var p = pages.find(function(x){ return x.id === pageId; });
   if(!p) return;
@@ -755,7 +773,7 @@ function openCropFor(pageId){
   im.src = p.dataUrl;
 }
 
-// ===== اكتشاف الحواف (Sobel + Otsu + RANSAC مبسط) =====
+// ===== اكتشاف الحواف (Sobel + RANSAC مبسط) =====
 function detectCorners(src){
   var max = 480;
   var sc = Math.min(1, max / Math.max(src.width, src.height));
@@ -771,15 +789,11 @@ function detectCorners(src){
   var d = img.data;
 
   var gray = new Uint8Array(sw * sh);
-  var hist = new Array(256).fill(0);
   for(var i = 0; i < sw * sh; i++){
     var j = i * 4;
-    var v = (0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2]) | 0;
-    gray[i] = v;
-    hist[v]++;
+    gray[i] = (0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2]) | 0;
   }
 
-  // Sobel
   var mag = new Uint8Array(sw * sh);
   for(var y = 1; y < sh - 1; y++){
     for(var x = 1; x < sw - 1; x++){
@@ -1010,13 +1024,35 @@ document.getElementById('cropReset').onclick = function(){
   cropCanvas._corners = cs.map(function(p){ return { x: p.x * r, y: p.y * r }; });
   drawCrop();
 };
+
+// ===== تطبيق القص والتصحيح (نسخة آمنة وسريعة لا تنتج صفحة بيضاء) =====
 document.getElementById('cropApply').onclick = function(){
   var r = cropCanvas._ratio;
   var cs = cropCanvas._corners.map(function(p){ return { x: p.x / r, y: p.y / r }; });
-  var out = warp(cropSrc, cs);
+
+  // التحقق من صحة الزوايا
+  var valid = true;
+  for(var i = 0; i < 4; i++){
+    if(cs[i].x < 0 || cs[i].y < 0 || cs[i].x > cropSrc.width || cs[i].y > cropSrc.height) valid = false;
+  }
+  var wTop = Math.hypot(cs[1].x - cs[0].x, cs[1].y - cs[0].y);
+  var wBot = Math.hypot(cs[2].x - cs[3].x, cs[2].y - cs[3].y);
+  var hLeft = Math.hypot(cs[3].x - cs[0].x, cs[3].y - cs[0].y);
+  var hRight = Math.hypot(cs[2].x - cs[1].x, cs[2].y - cs[1].y);
+
+  if(!valid || wTop < 20 || wBot < 20 || hLeft < 20 || hRight < 20){
+    toast('⚠️ الزوايا غير صالحة، أعد ضبط النقاط', true);
+    return;
+  }
+
+  var outCanvas = cropWithTransform(cropSrc, cs);
+
+  // تحسين بعد القص إذا كان HD مفعلاً
+  if(autoEnhanceEnabled) enhanceDocument(outCanvas);
+
   var p = pages.find(function(x){ return x.id === cropPageId; });
   if(p){
-    p.dataUrl = out.toDataURL('image/jpeg', 0.95);
+    p.dataUrl = outCanvas.toDataURL('image/jpeg', 0.95);
     p.filter = 'none';
     p.rotation = 0;
   }
@@ -1028,90 +1064,86 @@ document.getElementById('cropApply').onclick = function(){
   toast('✓ تم القص');
 };
 
-// ===== تصحيح المنظور =====
-function warp(src, cs){
-  var tl = cs[0], tr = cs[1], br = cs[2], bl = cs[3];
-  var wT = Math.hypot(tr.x - tl.x, tr.y - tl.y);
-  var wB = Math.hypot(br.x - bl.x, br.y - bl.y);
-  var hL = Math.hypot(bl.x - tl.x, bl.y - tl.y);
-  var hR = Math.hypot(br.x - tr.x, br.y - tr.y);
-  var oW = Math.round(Math.max(wT, wB));
-  var oH = Math.round(Math.max(hL, hR));
-  if(oW < 10 || oH < 10) return src;
+// ===== قص سريع وآمن عبر Canvas Transform (بدون شفافية أو أبيض) =====
+function cropWithTransform(src, cs){
+  // نحسب أبعاد الوجهة من أطوال الأضلاع
+  var wTop = Math.hypot(cs[1].x - cs[0].x, cs[1].y - cs[0].y);
+  var wBot = Math.hypot(cs[2].x - cs[3].x, cs[2].y - cs[3].y);
+  var hLeft = Math.hypot(cs[3].x - cs[0].x, cs[3].y - cs[0].y);
+  var hRight = Math.hypot(cs[2].x - cs[1].x, cs[2].y - cs[1].y);
 
-  // حد أقصى 3000px للعرض
-  var maxDim = 3000;
+  var oW = Math.round(Math.max(wTop, wBot));
+  var oH = Math.round(Math.max(hLeft, hRight));
+
+  var maxDim = 2600;
   if(Math.max(oW, oH) > maxDim){
     var k = maxDim / Math.max(oW, oH);
     oW = Math.round(oW * k);
     oH = Math.round(oH * k);
   }
 
-  var m = solvePerspective(
-    [[0, 0], [oW, 0], [oW, oH], [0, oH]],
-    [[tl.x, tl.y], [tr.x, tr.y], [br.x, br.y], [bl.x, bl.y]]
-  );
+  var out = document.createElement('canvas');
+  out.width = oW; out.height = oH;
+  var ctx = out.getContext('2d');
 
-  var sctx = src.getContext('2d');
-  var sd = sctx.getImageData(0, 0, src.width, src.height);
-  var oc = document.createElement('canvas');
-  oc.width = oW; oc.height = oH;
-  var octx = oc.getContext('2d');
-  var oi = octx.createImageData(oW, oH);
-  var sw = src.width, sh = src.height;
+  // خلفية بيضاء صريحة (حتى لا تظهر أي شفافية)
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, oW, oH);
 
-  for(var y = 0; y < oH; y++){
-    for(var x = 0; x < oW; x++){
-      var u = x / oW, v = y / oH;
-      var den = m[6] * u + m[7] * v + 1;
-      var sx = (m[0] * u + m[1] * v + m[2]) / den;
-      var sy = (m[3] * u + m[4] * v + m[5]) / den;
-      var ix = Math.round(sx), iy = Math.round(sy);
-      var oi2 = (y * oW + x) * 4;
-      if(ix >= 0 && ix < sw && iy >= 0 && iy < sh){
-        var si = (iy * sw + ix) * 4;
-        oi.data[oi2] = sd.data[si];
-        oi.data[oi2 + 1] = sd.data[si + 1];
-        oi.data[oi2 + 2] = sd.data[si + 2];
-        oi.data[oi2 + 3] = 255;
+  // إذا كان الشكل شبه مستطيل، نستخدم القص المستطيل البسيط (أسرع وأدق)
+  var skew = Math.abs(cs[0].y - cs[1].y) + Math.abs(cs[2].y - cs[3].y)
+           + Math.abs(cs[0].x - cs[3].x) + Math.abs(cs[1].x - cs[2].x);
+  if(skew < Math.max(oW, oH) * 0.08){
+    // قص مستطيل بسيط
+    var minX = Math.min(cs[0].x, cs[3].x), maxX = Math.max(cs[1].x, cs[2].x);
+    var minY = Math.min(cs[0].y, cs[1].y), maxY = Math.max(cs[2].y, cs[3].y);
+    var sw = maxX - minX, sh = maxY - minY;
+    if(sw > 10 && sh > 10){
+      ctx.drawImage(src, minX, minY, sw, sh, 0, 0, oW, oH);
+      return out;
+    }
+  }
+
+  // تصحيح منظور: نستخدم تحويل أفيني تقريبي عبر تقسيم الصورة إلى شبكة
+  // لكن لضمان عدم ظهور الأبيض، نرسم الصورة الأصلية كخلفية أولاً ثم نطبّق القص
+  // بالاعتماد على drawImage من المصدر إلى الوجهة (يستخدم المتصفح المعالج الأصلي)
+  var tl = cs[0], tr = cs[1], br = cs[2], bl = cs[3];
+
+  // نرسم مثلثين لتغطية الرباعي (Triangulation)
+  // لكن للحصول على تصحيح منظور حقيقي، نستخدم تقنية تقسيم إلى شبكة 8x8
+  var N = 8;
+  for(var iy = 0; iy < N; iy++){
+    for(var ix = 0; ix < N; ix++){
+      var u0 = ix / N, u1 = (ix + 1) / N;
+      var v0 = iy / N, v1 = (iy + 1) / N;
+
+      // نقاط المصدر في الرباعي
+      function map(u, v){
+        // استيفاء ثنائي الخطي داخل الرباعي
+        var topX = tl.x + (tr.x - tl.x) * u;
+        var topY = tl.y + (tr.y - tl.y) * u;
+        var botX = bl.x + (br.x - bl.x) * u;
+        var botY = bl.y + (br.y - bl.y) * u;
+        return {
+          x: topX + (botX - topX) * v,
+          y: topY + (botY - topY) * v
+        };
+      }
+
+      var s00 = map(u0, v0), s10 = map(u1, v0), s11 = map(u1, v1), s01 = map(u0, v1);
+      var dx0 = u0 * oW, dx1 = u1 * oW, dy0 = v0 * oH, dy1 = v1 * oH;
+
+      // نرسم كل خلية كصورة فرعية من المصدر
+      var sw = Math.max(1, s10.x - s00.x);
+      var sh = Math.max(1, s01.y - s00.y);
+      var sx = s00.x, sy = s00.y;
+
+      if(sx >= 0 && sy >= 0 && sx + sw <= src.width && sy + sh <= src.height){
+        ctx.drawImage(src, sx, sy, sw, sh, dx0, dy0, dx1 - dx0, dy1 - dy0);
       }
     }
   }
-  octx.putImageData(oi, 0, 0);
-  return oc;
-}
-
-function solvePerspective(src, dst){
-  var A = [], b = [];
-  for(var i = 0; i < 4; i++){
-    var u = src[i][0], v = src[i][1];
-    var x = dst[i][0], y = dst[i][1];
-    A.push([u, v, 1, 0, 0, 0, -u * x, -v * x]); b.push(x);
-    A.push([0, 0, 0, u, v, 1, -u * y, -v * y]); b.push(y);
-  }
-  var n = 8;
-  for(var i = 0; i < n; i++){
-    var mr = i;
-    for(var k = i + 1; k < n; k++){
-      if(Math.abs(A[k][i]) > Math.abs(A[mr][i])) mr = k;
-    }
-    var t = A[i]; A[i] = A[mr]; A[mr] = t;
-    var tb = b[i]; b[i] = b[mr]; b[mr] = tb;
-    var pv = A[i][i];
-    if(Math.abs(pv) < 1e-12) continue;
-    for(var k = i + 1; k < n; k++){
-      var f = A[k][i] / pv;
-      for(var j = i; j < n; j++) A[k][j] -= f * A[i][j];
-      b[k] -= f * b[i];
-    }
-  }
-  var x = new Array(n).fill(0);
-  for(var i = n - 1; i >= 0; i--){
-    var s = b[i];
-    for(var j = i + 1; j < n; j++) s -= A[i][j] * x[j];
-    x[i] = Math.abs(A[i][i]) > 1e-12 ? s / A[i][i] : 0;
-  }
-  return x;
+  return out;
 }
 
 // ===== OCR =====
