@@ -4,42 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>SCAN-PDF PRO</title>
-
 <link rel="icon" type="image/png" href="./icon.png">
 <link rel="apple-touch-icon" href="./icon.png">
 <meta name="theme-color" content="#0b3d91">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SCAN-PDF PRO">
-
 <script>
 (function(){
-  var manifest = {
-    "name": "SCAN-PDF PRO",
-    "short_name": "SCAN-PDF",
-    "description": "ماسح ضوئي يحول الصور إلى PDF بدون إعلانات",
-    "start_url": "./",
-    "scope": "./",
-    "display": "standalone",
-    "orientation": "portrait",
-    "background_color": "#0f1115",
-    "theme_color": "#0b3d91",
-    "lang": "ar",
-    "dir": "rtl",
-    "icons": [
-      { "src": "./icon.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-      { "src": "./icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-      { "src": "./icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
-    ]
-  };
-  var blob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
-  var link = document.createElement('link');
-  link.rel = 'manifest';
-  link.href = URL.createObjectURL(blob);
-  document.head.appendChild(link);
+  var manifest={name:"SCAN-PDF PRO",short_name:"SCAN-PDF",description:"ماسح ضوئي يحول الصور إلى PDF بدون إعلانات",start_url:"./",scope:"./",display:"standalone",orientation:"portrait",background_color:"#0f1115",theme_color:"#0b3d91",lang:"ar",dir:"rtl",icons:[{src:"./icon.png",sizes:"192x192",type:"image/png",purpose:"any"},{src:"./icon.png",sizes:"512x512",type:"image/png",purpose:"any"},{src:"./icon.png",sizes:"512x512",type:"image/png",purpose:"maskable"}]};
+  var link=document.createElement('link');link.rel='manifest';link.href=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:'application/json'}));document.head.appendChild(link);
 })();
 </script>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
@@ -47,88 +23,42 @@
 body{font-family:-apple-system,"Segoe UI",Tahoma,sans-serif;background:#0f1115;color:#e8eaed;min-height:100vh;display:flex;flex-direction:column}
 header{padding:10px 16px;background:#161a22;border-bottom:1px solid #262c38;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
 .brand{display:flex;align-items:center;gap:10px}
-.brand img{width:44px;height:44px;border-radius:12px;object-fit:cover;background:#0b3d91;box-shadow:0 2px 8px rgba(0,0,0,.5)}
-header h1{font-size:16px;font-weight:800;letter-spacing:.5px}
+.brand img{width:42px;height:42px;border-radius:12px;object-fit:cover;background:#0b3d91}
+header h1{font-size:16px;font-weight:800}
 header h1 span{color:#ffcc00}
 .badge{font-size:11px;background:#1e6b3a;color:#b7f5c8;padding:3px 8px;border-radius:20px}
-main{flex:1;padding:16px;padding-bottom:110px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
-.btn{border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s,opacity .2s}
+main{flex:1;padding:16px;padding-bottom:120px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.btn{border:none;border-radius:12px;padding:13px;font-size:14.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .1s}
 .btn:active{transform:scale(.97)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .btn-primary{background:#2d7ff9;color:#fff}
 .btn-secondary{background:#262c38;color:#e8eaed}
 .btn-danger{background:#b3261e;color:#fff}
 .btn-success{background:#1e8e4a;color:#fff}
-.btn-gold{background:linear-gradient(135deg,#ffcc00,#ff9900);color:#1a1a1a;font-weight:800}
+.btn-gold{background:linear-gradient(135deg,#ffcc00,#ff9900);color:#1a1a1a}
 .small{font-size:13px;padding:11px}
 
-/* ===== مفاتيح الإعدادات ===== */
-.settings-row{
-  display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;
-}
-.toggle-card{
-  background:#161a22;border:1px solid #262c38;border-radius:12px;
-  padding:10px 12px;display:flex;align-items:center;justify-content:space-between;
-  cursor:pointer;user-select:none;
-}
-.toggle-card .label{font-size:13px;font-weight:600}
+.settings-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.toggle-card{background:#161a22;border:1px solid #262c38;border-radius:12px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.toggle-card .label{font-size:13px;font-weight:700}
 .toggle-card .sub{font-size:10.5px;color:#8a94a6;margin-top:2px}
-.switch{
-  width:42px;height:24px;border-radius:12px;background:#35404f;
-  position:relative;transition:background .2s;flex-shrink:0;
-}
-.switch::after{
-  content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;
-  border-radius:50%;background:#fff;transition:transform .2s;
-}
+.switch{width:42px;height:24px;border-radius:12px;background:#35404f;position:relative;transition:background .2s;flex-shrink:0}
+.switch::after{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
 .toggle-card.on .switch{background:#1e8e4a}
 .toggle-card.on .switch::after{transform:translateX(-18px)}
 
-/* ===== الكاميرا ===== */
-#cameraWrap{
-  display:none;position:fixed;top:0;left:0;right:0;bottom:0;
-  width:100vw;height:100dvh;background:#000;z-index:9999;
-  flex-direction:column;justify-content:space-between;
-}
+#cameraWrap{display:none;position:fixed;inset:0;width:100vw;height:100dvh;background:#000;z-index:9999;flex-direction:column;justify-content:space-between}
 #cameraWrap.active{display:flex}
-#cameraVideo{
-  position:absolute;top:0;left:0;width:100%;height:100%;
-  object-fit:cover;background:#000;z-index:1;
-}
-.cam-top{
-  position:relative;z-index:20;display:flex;justify-content:space-between;
-  align-items:center;padding:16px;padding-top:calc(16px + env(safe-area-inset-top));
-  background:linear-gradient(to bottom,rgba(0,0,0,.75),transparent);
-}
-.cam-x{
-  background:rgba(0,0,0,.6);color:#fff;border:1px solid rgba(255,255,255,.3);
-  border-radius:50%;width:44px;height:44px;font-size:20px;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;
-}
-.cam-status{
-  color:#fff;font-size:12px;background:rgba(0,0,0,.6);
-  padding:5px 12px;border-radius:20px;border:1px solid rgba(255,255,255,.2);
-}
-.cam-controls{
-  position:relative;z-index:20;padding:20px 24px;
-  padding-bottom:calc(24px + env(safe-area-inset-bottom));
-  background:linear-gradient(to top,rgba(0,0,0,.85),transparent);
-  display:flex;justify-content:space-between;align-items:center;width:100%;
-}
-.shutter{
-  width:78px;height:78px;border-radius:50%;background:#fff;
-  border:5px solid #2d7ff9;cursor:pointer;
-  box-shadow:0 0 0 4px rgba(255,255,255,.25);flex-shrink:0;
-}
+#cameraVideo{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.cam-top{position:relative;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:16px;padding-top:calc(16px + env(safe-area-inset-top));background:linear-gradient(to bottom,rgba(0,0,0,.75),transparent)}
+.cam-x{background:rgba(0,0,0,.6);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:50%;width:44px;height:44px;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cam-status{color:#fff;font-size:12px;background:rgba(0,0,0,.6);padding:5px 12px;border-radius:20px;border:1px solid rgba(255,255,255,.2)}
+.cam-controls{position:relative;z-index:20;padding:20px 24px;padding-bottom:calc(24px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(0,0,0,.85),transparent);display:flex;justify-content:space-between;align-items:center}
+.shutter{width:78px;height:78px;border-radius:50%;background:#fff;border:5px solid #2d7ff9;cursor:pointer;box-shadow:0 0 0 4px rgba(255,255,255,.25)}
 .shutter:active{transform:scale(.92)}
-.cam-btn{
-  color:#fff;font-size:14px;font-weight:600;background:rgba(0,0,0,.5);
-  border:1px solid rgba(255,255,255,.3);border-radius:12px;cursor:pointer;
-  padding:11px 14px;min-width:68px;
-}
+.cam-btn{color:#fff;font-size:14px;font-weight:700;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.3);border-radius:12px;cursor:pointer;padding:11px 14px;min-width:68px}
 
-/* ===== شبكة الصفحات ===== */
 #pagesGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
 .page-card{background:#161a22;border-radius:12px;overflow:hidden;border:1px solid #262c38;position:relative}
 .page-card img{width:100%;height:180px;object-fit:cover;display:block;background:#fff}
@@ -136,80 +66,52 @@ main{flex:1;padding:16px;padding-bottom:110px}
 .page-card .hd-tag{position:absolute;top:6px;left:6px;background:#1e8e4a;color:#fff;font-size:10px;padding:2px 6px;border-radius:6px;font-weight:700}
 .page-actions{display:flex;gap:4px;padding:6px;flex-wrap:wrap}
 .page-actions button{flex:1;min-width:30px;font-size:12px;padding:6px 3px;border-radius:8px;border:none;cursor:pointer;background:#262c38;color:#e8eaed}
-.page-actions button:active{background:#35404f}
 .empty-state{text-align:center;color:#6b7688;padding:40px 20px;font-size:15px;line-height:1.8}
 .empty-state .icon{font-size:48px;margin-bottom:12px}
 
-/* ===== شريط الحفظ PDF ===== */
-.export-bar{
-  position:fixed;bottom:0;left:0;right:0;background:#161a22;
-  border-top:1px solid #262c38;padding:10px 12px;
-  padding-bottom:calc(10px + env(safe-area-inset-bottom));
-  display:flex;flex-direction:column;gap:8px;z-index:50;
-}
+.export-bar{position:fixed;bottom:0;left:0;right:0;background:#161a22;border-top:1px solid #262c38;padding:10px 12px;padding-bottom:calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;z-index:50}
 .export-row{display:flex;gap:8px;align-items:center}
 .export-row .btn{flex:1;padding:11px;font-size:13.5px}
 .count{font-size:12px;color:#8a94a6;white-space:nowrap;padding:0 4px}
 
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:200;flex-direction:column}
 .modal.active{display:flex}
-.modal-header{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;background:#161a22}
-.modal-body{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;align-items:center}
-.modal-body canvas{max-width:100%;max-height:55vh;border-radius:8px;background:#fff}
-.filter-row{display:flex;gap:8px;padding:12px 16px;flex-wrap:wrap;justify-content:center;background:#161a22}
-.filter-row button{padding:8px 14px;border-radius:20px;border:1px solid #35404f;background:#262c38;color:#e8eaed;cursor:pointer;font-size:13px}
+.modal-header{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;background:#161a22;flex-shrink:0}
+.modal-body{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0a0c10}
+.modal-body canvas{max-width:100%;max-height:55vh;border-radius:8px;background:#fff;display:block}
+.filter-row{display:flex;gap:8px;padding:10px 12px;flex-wrap:wrap;justify-content:center;background:#161a22;flex-shrink:0}
+.filter-row button{padding:8px 13px;border-radius:20px;border:1px solid #35404f;background:#262c38;color:#e8eaed;cursor:pointer;font-size:12.5px}
 .filter-row button.active{background:#2d7ff9;border-color:#2d7ff9;color:#fff}
-.controls{padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom));background:#161a22;display:flex;gap:8px}
+.controls{padding:10px 12px;padding-bottom:calc(10px + env(safe-area-inset-bottom));background:#161a22;display:flex;gap:8px;flex-shrink:0}
 .controls button{flex:1}
 .hidden{display:none!important}
 
-#saveStatus{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:#1e8e4a;color:#fff;padding:8px 18px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:60;max-width:90%;text-align:center}
+#saveStatus{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:#1e8e4a;color:#fff;padding:8px 18px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:60;max-width:90%;text-align:center}
 #saveStatus.show{opacity:1}
 #saveStatus.error{background:#b3261e}
-
 #cropCanvas{touch-action:none;cursor:crosshair}
 .crop-hint{color:#8a94a6;font-size:13px;padding:10px;text-align:center}
 #ocrText{width:100%;min-height:40vh;background:#161a22;color:#e8eaed;border:1px solid #262c38;border-radius:10px;padding:12px;font-size:15px;line-height:1.7;resize:vertical;font-family:inherit}
 .ocr-progress{color:#8a94a6;font-size:13px;padding:8px;text-align:center}
-
-/* شاشة انتظار المعالجة */
-#processing{
-  display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);
-  z-index:300;align-items:center;justify-content:center;flex-direction:column;gap:14px;
-}
-#processing.active{display:flex}
-.spinner{
-  width:52px;height:52px;border:5px solid rgba(255,255,255,.2);
-  border-top-color:#2d7ff9;border-radius:50%;animation:spin 1s linear infinite;
-}
-@keyframes spin{to{transform:rotate(360deg)}}
-#processing .msg{color:#e8eaed;font-size:14px;font-weight:600}
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
-    <img src="./icon.png" alt="SCAN-PDF PRO" onerror="this.style.display='none'">
+    <img src="./icon.png" alt="" onerror="this.style.display='none'">
     <h1>SCAN-<span>PDF</span> PRO</h1>
   </div>
   <span class="badge">بدون إعلانات</span>
 </header>
 
 <main>
-  <!-- مفاتيح الجودة والقص -->
   <div class="settings-row">
     <div class="toggle-card on" id="togAutoCrop">
-      <div>
-        <div class="label">✂️ قص تلقائي</div>
-        <div class="sub">كشف الحواف فور التصوير</div>
-      </div>
+      <div><div class="label">✂️ قص تلقائي</div><div class="sub">كشف الحواف فور التصوير</div></div>
       <div class="switch"></div>
     </div>
     <div class="toggle-card on" id="togAutoEnhance">
-      <div>
-        <div class="label">✨ تحسين HD</div>
-        <div class="sub">إضاءة + حدة + تباين</div>
-      </div>
+      <div><div class="label">✨ تحسين HD</div><div class="sub">إضاءة + تباين خفيف</div></div>
       <div class="switch"></div>
     </div>
   </div>
@@ -245,13 +147,13 @@ main{flex:1;padding:16px;padding-bottom:110px}
 <div id="cameraWrap">
   <video id="cameraVideo" autoplay playsinline muted></video>
   <div class="cam-top">
-    <button class="cam-x" id="camCancelTop" aria-label="إغلاق">✕</button>
+    <button class="cam-x" id="camCancelTop">✕</button>
     <span class="cam-status" id="camStatus">HD</span>
-    <button class="cam-x" id="camSwitch" aria-label="تبديل الكاميرا">🔄</button>
+    <button class="cam-x" id="camSwitch">🔄</button>
   </div>
   <div class="cam-controls">
     <button class="cam-btn" id="camCancel">إلغاء</button>
-    <button class="shutter" id="shutter" aria-label="التقاط الصورة"></button>
+    <button class="shutter" id="shutter"></button>
     <button class="cam-btn" id="camSwitchBottom">🔄</button>
   </div>
 </div>
@@ -274,7 +176,7 @@ main{flex:1;padding:16px;padding-bottom:110px}
   <div class="controls">
     <button class="btn btn-secondary" id="rotateLeft">↺ يسار</button>
     <button class="btn btn-secondary" id="rotateRight">↻ يمين</button>
-    <button class="btn btn-secondary" id="btnAutoCrop">✂️ قص تلقائي</button>
+    <button class="btn btn-secondary" id="btnAutoCrop">✂️ قص</button>
     <button class="btn btn-primary" id="saveEdit">💾 حفظ</button>
   </div>
 </div>
@@ -287,7 +189,7 @@ main{flex:1;padding:16px;padding-bottom:110px}
   </div>
   <div class="modal-body">
     <canvas id="cropCanvas"></canvas>
-    <div class="crop-hint">اسحب النقاط الصفراء لتعديل الحدود، ثم اضغط "تطبيق القص"</div>
+    <div class="crop-hint">اسحب النقاط الصفراء ثم اضغط "تطبيق القص"</div>
   </div>
   <div class="controls">
     <button class="btn btn-secondary" id="cropReset">↺ إعادة الاكتشاف</button>
@@ -306,15 +208,9 @@ main{flex:1;padding:16px;padding-bottom:110px}
     <textarea id="ocrText" placeholder="سيظهر النص المستخرج هنا..."></textarea>
   </div>
   <div class="controls">
-    <button class="btn btn-secondary" id="ocrCopy">📋 نسخ النص</button>
-    <button class="btn btn-primary" id="ocrRun">🔍 استخراج النص</button>
+    <button class="btn btn-secondary" id="ocrCopy">📋 نسخ</button>
+    <button class="btn btn-primary" id="ocrRun">🔍 استخراج</button>
   </div>
-</div>
-
-<!-- شاشة الانتظار -->
-<div id="processing">
-  <div class="spinner"></div>
-  <div class="msg" id="processingMsg">جاري المعالجة...</div>
 </div>
 
 <input type="file" id="fileInput" accept="image/*" multiple class="hidden">
@@ -323,762 +219,1066 @@ main{flex:1;padding:16px;padding-bottom:110px}
 <script>
 (function(){
 'use strict';
-var jsPDF=window.jspdf.jsPDF;
-var pages=[],editingPageId=null,stream=null,facingMode='environment';
-var editImg=null,editRotation=0,editFilter='none',saveTimer=null,deferredPrompt=null;
-var cropSrc=null,cropCorners=[],cropDrag=-1,cropPageId=null,cropOnCommit=null;
-var ocrPageId=null;
-var autoCropEnabled=true,autoEnhanceEnabled=true;
-var DB_NAME='ScannerAppDB',DB_VER=2,STORE='pages',db=null;
+
+var jsPDF = window.jspdf.jsPDF;
+
+// ===== الحالة =====
+var pages = [];
+var editingPageId = null;
+var stream = null;
+var facingMode = 'environment';
+var editImg = null;
+var editRotation = 0;
+var editFilter = 'none';
+var saveTimer = null;
+var deferredPrompt = null;
+var cropSrc = null;
+var cropCorners = [];
+var cropDrag = -1;
+var cropPageId = null;
+var cropOnDone = null;
+var ocrPageId = null;
+var autoCropEnabled = true;
+var autoEnhanceEnabled = true;
 
 // ===== IndexedDB =====
-function openDB(){return new Promise(function(res,rej){if(db)return res(db);var r=indexedDB.open(DB_NAME,DB_VER);r.onupgradeneeded=function(e){var d=e.target.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'})};r.onsuccess=function(e){db=e.target.result;res(db)};r.onerror=function(){rej(r.error)}})}
-function dbPut(p){return openDB().then(function(d){return new Promise(function(res,rej){var tx=d.transaction(STORE,'readwrite');tx.objectStore(STORE).put(p);tx.oncomplete=res;tx.onerror=function(){rej(tx.error)}})})}
-function dbAll(){return openDB().then(function(d){return new Promise(function(res,rej){var tx=d.transaction(STORE,'readonly');var rq=tx.objectStore(STORE).getAll();rq.onsuccess=function(){res(rq.result||[])};rq.onerror=function(){rej(rq.error)}})})}
-function dbClear(){return openDB().then(function(d){return new Promise(function(res,rej){var tx=d.transaction(STORE,'readwrite');tx.objectStore(STORE).clear();tx.oncomplete=res;tx.onerror=function(){rej(tx.error)}})})}
+var DB_NAME = 'ScannerAppDB', DB_VER = 3, STORE = 'pages', db = null;
 
-function saveSoon(){if(saveTimer)clearTimeout(saveTimer);saveTimer=setTimeout(function(){dbClear().then(function(){return pages.reduce(function(p,pg,i){return p.then(function(){return dbPut({id:pg.id,dataUrl:pg.dataUrl,filter:pg.filter,rotation:pg.rotation,order:i})})},Promise.resolve())}).then(function(){toast('✓ تم الحفظ')}).catch(function(){toast('⚠️ فشل الحفظ',true)})},400)}
-function toast(t,err){var el=document.getElementById('saveStatus');el.textContent=t;el.classList.toggle('error',!!err);el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove('show')},2000)}
-function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
-
-// ===== DOM =====
-var grid=document.getElementById('pagesGrid'),empty=document.getElementById('emptyState'),countEl=document.getElementById('countLabel');
-var btnClear=document.getElementById('btnClear'),btnExport=document.getElementById('btnExport'),btnShare=document.getElementById('btnShare');
-var fileInput=document.getElementById('fileInput'),camWrap=document.getElementById('cameraWrap'),video=document.getElementById('cameraVideo');
-var editModal=document.getElementById('editModal'),editCanvas=document.getElementById('editCanvas'),filterRow=document.getElementById('filterRow');
-var cropModal=document.getElementById('cropModal'),cropCanvas=document.getElementById('cropCanvas');
-var ocrModal=document.getElementById('ocrModal'),ocrText=document.getElementById('ocrText'),ocrProgress=document.getElementById('ocrProgress');
-var processing=document.getElementById('processing'),processingMsg=document.getElementById('processingMsg');
-var camStatus=document.getElementById('camStatus');
-
-function showProc(msg){processingMsg.textContent=msg||'جاري المعالجة...';processing.classList.add('active')}
-function hideProc(){processing.classList.remove('active')}
-
-// ===== مفاتيح الإعدادات =====
-var togAutoCrop=document.getElementById('togAutoCrop'),togAutoEnhance=document.getElementById('togAutoEnhance');
-togAutoCrop.onclick=function(){autoCropEnabled=!autoCropEnabled;togAutoCrop.classList.toggle('on',autoCropEnabled)};
-togAutoEnhance.onclick=function(){autoEnhanceEnabled=!autoEnhanceEnabled;togAutoEnhance.classList.toggle('on',autoEnhanceEnabled)};
-
-// ===== واجهة الصفحات =====
-function updateUI(){
-  var n=pages.length;
-  countEl.textContent=n+' صفحة';
-  btnClear.disabled=!n;btnExport.disabled=!n;btnShare.disabled=!n;
-  empty.style.display=n?'none':'block';
-  grid.style.display=n?'grid':'none';
-  render();
+function openDB(){
+  return new Promise(function(res, rej){
+    if(db) return res(db);
+    var r = indexedDB.open(DB_NAME, DB_VER);
+    r.onupgradeneeded = function(e){
+      var d = e.target.result;
+      if(!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE, {keyPath:'id'});
+    };
+    r.onsuccess = function(e){ db = e.target.result; res(db); };
+    r.onerror = function(){ rej(r.error); };
+  });
+}
+function dbPut(p){
+  return openDB().then(function(d){
+    return new Promise(function(res, rej){
+      var tx = d.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).put(p);
+      tx.oncomplete = res;
+      tx.onerror = function(){ rej(tx.error); };
+    });
+  });
+}
+function dbAll(){
+  return openDB().then(function(d){
+    return new Promise(function(res, rej){
+      var tx = d.transaction(STORE, 'readonly');
+      var rq = tx.objectStore(STORE).getAll();
+      rq.onsuccess = function(){ res(rq.result || []); };
+      rq.onerror = function(){ rej(rq.error); };
+    });
+  });
+}
+function dbClear(){
+  return openDB().then(function(d){
+    return new Promise(function(res, rej){
+      var tx = d.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).clear();
+      tx.oncomplete = res;
+      tx.onerror = function(){ rej(tx.error); };
+    });
+  });
 }
 
-function render(){
-  grid.innerHTML='';
-  pages.forEach(function(p,i){
-    var card=document.createElement('div');card.className='page-card';
-    var img=document.createElement('img');img.src=p.dataUrl;card.appendChild(img);
-    var num=document.createElement('span');num.className='num';num.textContent=i+1;card.appendChild(num);
-    if(p.hd){var hd=document.createElement('span');hd.className='hd-tag';hd.textContent='HD';card.appendChild(hd)}
-    var acts=document.createElement('div');acts.className='page-actions';
-    function mk(t,fn,dis){var b=document.createElement('button');b.textContent=t;b.onclick=fn;if(dis)b.disabled=true;return b}
-    acts.appendChild(mk('✏️',function(){openEdit(p.id)}));
-    acts.appendChild(mk('🔍',function(){openOCR(p.id)}));
-    acts.appendChild(mk('↑',function(){move(i,-1)},i===0));
-    acts.appendChild(mk('↓',function(){move(i,1)},i===pages.length-1));
-    acts.appendChild(mk('🗑️',function(){del(p.id)}));
+// ===== مساعدات =====
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function clamp(v){ return v < 0 ? 0 : v > 255 ? 255 : v; }
+
+function toast(msg, isErr){
+  var el = document.getElementById('saveStatus');
+  el.textContent = msg;
+  el.classList.toggle('error', !!isErr);
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ el.classList.remove('show'); }, 2000);
+}
+
+function saveSoon(){
+  if(saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){
+    dbClear().then(function(){
+      return pages.reduce(function(chain, pg, i){
+        return chain.then(function(){
+          return dbPut({id:pg.id, dataUrl:pg.dataUrl, filter:pg.filter, rotation:pg.rotation, order:i, hd:!!pg.hd});
+        });
+      }, Promise.resolve());
+    }).then(function(){ toast('✓ تم الحفظ'); })
+    .catch(function(){ toast('⚠️ فشل الحفظ', true); });
+  }, 400);
+}
+
+// ===== DOM =====
+var grid = document.getElementById('pagesGrid');
+var empty = document.getElementById('emptyState');
+var countEl = document.getElementById('countLabel');
+var btnClear = document.getElementById('btnClear');
+var btnExport = document.getElementById('btnExport');
+var btnShare = document.getElementById('btnShare');
+var fileInput = document.getElementById('fileInput');
+var camWrap = document.getElementById('cameraWrap');
+var video = document.getElementById('cameraVideo');
+var editModal = document.getElementById('editModal');
+var editCanvas = document.getElementById('editCanvas');
+var filterRow = document.getElementById('filterRow');
+var cropModal = document.getElementById('cropModal');
+var cropCanvas = document.getElementById('cropCanvas');
+var ocrModal = document.getElementById('ocrModal');
+var ocrText = document.getElementById('ocrText');
+var ocrProgress = document.getElementById('ocrProgress');
+var camStatus = document.getElementById('camStatus');
+
+// ===== مفاتيح =====
+var togAutoCrop = document.getElementById('togAutoCrop');
+var togAutoEnhance = document.getElementById('togAutoEnhance');
+togAutoCrop.onclick = function(){ autoCropEnabled = !autoCropEnabled; togAutoCrop.classList.toggle('on', autoCropEnabled); };
+togAutoEnhance.onclick = function(){ autoEnhanceEnabled = !autoEnhanceEnabled; togAutoEnhance.classList.toggle('on', autoEnhanceEnabled); };
+
+// ===== تحديث الواجهة =====
+function updateUI(){
+  var n = pages.length;
+  countEl.textContent = n + ' صفحة';
+  btnClear.disabled = !n;
+  btnExport.disabled = !n;
+  btnShare.disabled = !n;
+  empty.style.display = n ? 'none' : 'block';
+  grid.style.display = n ? 'grid' : 'none';
+  renderPages();
+}
+
+function renderPages(){
+  grid.innerHTML = '';
+  pages.forEach(function(p, i){
+    var card = document.createElement('div');
+    card.className = 'page-card';
+
+    var img = document.createElement('img');
+    img.src = p.dataUrl;
+    card.appendChild(img);
+
+    var num = document.createElement('span');
+    num.className = 'num';
+    num.textContent = i + 1;
+    card.appendChild(num);
+
+    if(p.hd){
+      var hd = document.createElement('span');
+      hd.className = 'hd-tag';
+      hd.textContent = 'HD';
+      card.appendChild(hd);
+    }
+
+    var acts = document.createElement('div');
+    acts.className = 'page-actions';
+
+    function mk(txt, fn, dis){
+      var b = document.createElement('button');
+      b.textContent = txt;
+      b.onclick = fn;
+      if(dis) b.disabled = true;
+      return b;
+    }
+    acts.appendChild(mk('✏️', function(){ openEdit(p.id); }));
+    acts.appendChild(mk('🔍', function(){ openOCR(p.id); }));
+    acts.appendChild(mk('↑', function(){ movePage(i, -1); }, i === 0));
+    acts.appendChild(mk('↓', function(){ movePage(i, 1); }, i === pages.length - 1));
+    acts.appendChild(mk('🗑️', function(){ deletePage(p.id); }));
+
     card.appendChild(acts);
     grid.appendChild(card);
   });
 }
 
-function move(i,d){var t=i+d;if(t<0||t>=pages.length)return;var tmp=pages[i];pages[i]=pages[t];pages[t]=tmp;updateUI();saveSoon()}
-function del(id){if(!confirm('حذف هذه الصفحة؟'))return;pages=pages.filter(function(p){return p.id!==id});updateUI();saveSoon()}
-
-function addPage(dataUrl,isHd){
-  pages.push({id:uid(),dataUrl:dataUrl,filter:'none',rotation:0,hd:!!isHd});
-  updateUI();saveSoon();
+function movePage(i, dir){
+  var t = i + dir;
+  if(t < 0 || t >= pages.length) return;
+  var tmp = pages[i];
+  pages[i] = pages[t];
+  pages[t] = tmp;
+  updateUI();
+  saveSoon();
+}
+function deletePage(id){
+  if(!confirm('حذف هذه الصفحة؟')) return;
+  pages = pages.filter(function(p){ return p.id !== id; });
+  updateUI();
+  saveSoon();
+}
+function addPage(dataUrl, isHd){
+  pages.push({ id: uid(), dataUrl: dataUrl, filter: 'none', rotation: 0, hd: !!isHd });
+  updateUI();
+  saveSoon();
 }
 
-// ===== الكاميرا بدقة HD =====
-document.getElementById('btnCamera').onclick=function(){startCam()};
-document.getElementById('btnUpload').onclick=function(){fileInput.click()};
-fileInput.onchange=function(e){
-  var fs=Array.prototype.slice.call(e.target.files).filter(function(f){return f.type.indexOf('image/')===0});
-  if(!fs.length)return alert('صور فقط');
+// ===== الكاميرا =====
+document.getElementById('btnCamera').onclick = startCam;
+document.getElementById('btnUpload').onclick = function(){ fileInput.click(); };
+document.getElementById('camCancel').onclick = stopCam;
+document.getElementById('camCancelTop').onclick = stopCam;
+document.getElementById('shutter').onclick = snap;
+document.getElementById('camSwitch').onclick = switchCam;
+document.getElementById('camSwitchBottom').onclick = switchCam;
+
+fileInput.onchange = function(e){
+  var fs = Array.prototype.slice.call(e.target.files).filter(function(f){ return f.type.indexOf('image/') === 0; });
+  if(!fs.length) return alert('صور فقط');
   fs.forEach(function(f){
-    var r=new FileReader();
-    r.onload=function(ev){
-      var im=new Image();
-      im.onload=function(){
-        var c=document.createElement('canvas');
-        c.width=im.width;c.height=im.height;
-        c.getContext('2d').drawImage(im,0,0);
-        var dataUrl=c.toDataURL('image/jpeg',0.95);
-        addPage(dataUrl,true);
-        if(autoCropEnabled){/* المستخدم قد يعدل لاحقاً من زر التعديل */}
+    var r = new FileReader();
+    r.onload = function(ev){
+      var im = new Image();
+      im.onload = function(){
+        var c = document.createElement('canvas');
+        c.width = im.width;
+        c.height = im.height;
+        c.getContext('2d').drawImage(im, 0, 0);
+        addPage(c.toDataURL('image/jpeg', 0.95), true);
       };
-      im.src=ev.target.result;
+      im.src = ev.target.result;
     };
     r.readAsDataURL(f);
   });
-  fileInput.value='';
+  fileInput.value = '';
 };
 
-document.getElementById('camCancel').onclick=stopCam;
-document.getElementById('camCancelTop').onclick=stopCam;
-document.getElementById('shutter').onclick=snap;
-document.getElementById('camSwitch').onclick=switchCam;
-document.getElementById('camSwitchBottom').onclick=switchCam;
-function switchCam(){facingMode=facingMode==='environment'?'user':'environment';startCam()}
+function switchCam(){
+  facingMode = facingMode === 'environment' ? 'user' : 'environment';
+  startCam();
+}
 
 function startCam(){
-  if(stream)stopCam();
-  var constraints={
-    video:{
-      facingMode:{ideal:facingMode},
-      width:{ideal:3840},
-      height:{ideal:2160},
-      aspectRatio:{ideal:16/9}
+  if(stream) stopCam();
+  var constraints = {
+    video: {
+      facingMode: { ideal: facingMode },
+      width: { ideal: 3840 },
+      height: { ideal: 2160 },
+      aspectRatio: { ideal: 16 / 9 }
     },
-    audio:false
+    audio: false
   };
   navigator.mediaDevices.getUserMedia(constraints).then(function(s){
-    stream=s;video.srcObject=s;camWrap.classList.add('active');
-    video.onloadedmetadata=function(){
-      var w=video.videoWidth,h=video.videoHeight;
-      camStatus.textContent=(w>=1920?'HD ':'')+w+'×'+h;
+    stream = s;
+    video.srcObject = s;
+    camWrap.classList.add('active');
+    video.onloadedmetadata = function(){
+      var w = video.videoWidth, h = video.videoHeight;
+      camStatus.textContent = (w >= 1920 ? 'HD ' : '') + w + '×' + h;
     };
-  }).catch(function(err){
-    // محاولة بديلة بدقة أقل إن رفض الجهاز الدقة العالية
-    navigator.mediaDevices.getUserMedia({video:{facingMode:facingMode},audio:false}).then(function(s){
-      stream=s;video.srcObject=s;camWrap.classList.add('active');
-      video.onloadedmetadata=function(){
-        camStatus.textContent=video.videoWidth+'×'+video.videoHeight;
+  }).catch(function(){
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: facingMode }, audio: false }).then(function(s){
+      stream = s;
+      video.srcObject = s;
+      camWrap.classList.add('active');
+      video.onloadedmetadata = function(){
+        camStatus.textContent = video.videoWidth + '×' + video.videoHeight;
       };
     }).catch(function(e2){
-      alert('تعذر الوصول للكاميرا: '+e2.message+'\nاستخدم رفع الصور');
+      alert('تعذر الوصول للكاميرا: ' + e2.message + '\nاستخدم رفع الصور');
     });
   });
 }
+
 function stopCam(){
-  if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
-  video.srcObject=null;camWrap.classList.remove('active');
+  if(stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; }
+  video.srcObject = null;
+  camWrap.classList.remove('active');
 }
 
-// التقاط صورة HD
 function snap(){
-  var w=video.videoWidth,h=video.videoHeight;
-  if(!w||!h){toast('⚠️ الكاميرا لم تجهز بعد',true);return}
-  var c=document.createElement('canvas');c.width=w;c.height=h;
-  var ctx=c.getContext('2d');
-  ctx.drawImage(video,0,0,w,h);
-  var rawUrl=c.toDataURL('image/jpeg',0.95);
+  var w = video.videoWidth, h = video.videoHeight;
+  if(!w || !h){ toast('⚠️ الكاميرا لم تجهز بعد', true); return; }
+  var c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  c.getContext('2d').drawImage(video, 0, 0, w, h);
 
-  // وميض
-  camWrap.style.opacity='.6';
-  setTimeout(function(){camWrap.style.opacity='1'},100);
+  camWrap.style.opacity = '.6';
+  setTimeout(function(){ camWrap.style.opacity = '1'; }, 100);
 
-  if(autoEnhanceEnabled || autoCropEnabled){
-    showProc('جاري تحسين الصورة واكتشاف الحواف...');
-    setTimeout(function(){
-      var workCanvas=c;
-      if(autoEnhanceEnabled){
-        workCanvas=enhanceCanvas(workCanvas);
-      }
-      var enhancedUrl=workCanvas.toDataURL('image/jpeg',0.95);
-      hideProc();
-      stopCam();
-      if(autoCropEnabled){
-        // نضيف الصفحة مباشرة ثم نفتح شاشة القص لاعتمادها
-        var newId=uid();
-        pages.push({id:newId,dataUrl:enhancedUrl,filter:'none',rotation:0,hd:true});
-        updateUI();
-        openCropFor(newId);
-      } else {
-        addPage(enhancedUrl,true);
-        stopCam();
-      }
-    },60);
-  } else {
-    addPage(rawUrl,true);
-    stopCam();
+  // تحسين خفيف اختياري
+  if(autoEnhanceEnabled){
+    enhanceLight(c);
+  }
+
+  var dataUrl = c.toDataURL('image/jpeg', 0.95);
+  var newId = uid();
+  pages.push({ id: newId, dataUrl: dataUrl, filter: 'none', rotation: 0, hd: true });
+  updateUI();
+  saveSoon();
+  stopCam();
+
+  // قص تلقائي مباشرة بعد التصوير
+  if(autoCropEnabled){
+    setTimeout(function(){ openCropFor(newId); }, 150);
   }
 }
 
-// ===== تحسين الصورة تلقائياً =====
-function enhanceCanvas(canvas){
-  var w=canvas.width,h=canvas.height;
-  var ctx=canvas.getContext('2d');
-  var id=ctx.getImageData(0,0,w,h);
-  enhanceImageData(id,w,h);
-  ctx.putImageData(id,0,0);
-  return canvas;
-}
+// ===== تحسين خفيف وآمن (بدون Unsharp Mask الثقيل) =====
+function enhanceLight(canvas){
+  var ctx = canvas.getContext('2d');
+  var w = canvas.width, h = canvas.height;
+  var id = ctx.getImageData(0, 0, w, h);
+  var d = id.data;
 
-function enhanceImageData(id,w,h){
-  var d=id.data;
-  // 1) إزالة الظلال البسيطة + توحيد الإضاءة
-  var rSum=0,gSum=0,bSum=0,n=w*h;
-  for(var i=0;i<d.length;i+=4){rSum+=d[i];gSum+=d[i+1];bSum+=d[i+2]}
-  var rAvg=rSum/n,gAvg=gSum/n,bAvg=bSum/n;
-  var target=200; // إضاءة مستهدفة للوثيقة
-  var rGain=target/Math.max(1,rAvg);
-  var gGain=target/Math.max(1,gAvg);
-  var bGain=target/Math.max(1,bAvg);
-  // حدود للجين لمنع التشبع
-  rGain=Math.max(0.8,Math.min(1.6,rGain));
-  gGain=Math.max(0.8,Math.min(1.6,gGain));
-  bGain=Math.max(0.8,Math.min(1.6,bGain));
-
-  for(var i=0;i<d.length;i+=4){
-    var r=d[i]*rGain,g=d[i+1]*gGain,b=d[i+2]*bGain;
-    // 2) زيادة التباين (S-curve ناعم)
-    r=contrastCurve(r);g=contrastCurve(g);b=contrastCurve(b);
-    d[i]=clamp(r);d[i+1]=clamp(g);d[i+2]=clamp(b);
+  var rSum = 0, gSum = 0, bSum = 0, n = w * h;
+  for(var i = 0; i < d.length; i += 4){
+    rSum += d[i]; gSum += d[i + 1]; bSum += d[i + 2];
   }
-  // 3) Unsharp Mask خفيف لزيادة الحدة
-  unsharpMask(id,w,h,0.35);
-}
+  var rAvg = rSum / n, gAvg = gSum / n, bAvg = bSum / n;
+  var target = 195;
+  var rGain = Math.max(0.85, Math.min(1.45, target / Math.max(1, rAvg)));
+  var gGain = Math.max(0.85, Math.min(1.45, target / Math.max(1, gAvg)));
+  var bGain = Math.max(0.85, Math.min(1.45, target / Math.max(1, bAvg)));
 
-function contrastCurve(v){
-  // S-curve خفيف حول 128
-  var x=v/255;
-  var y=x<0.5 ? 0.5*Math.pow(2*x,1.08) : 1-0.5*Math.pow(2*(1-x),1.08);
-  return y*255;
-}
-function clamp(v){return v<0?0:v>255?255:v}
-
-function unsharpMask(id,w,h,amount){
-  var d=id.data;
-  var copy=new Uint8ClampedArray(d);
-  for(var y=1;y<h-1;y++){
-    for(var x=1;x<w-1;x++){
-      var idx=(y*w+x)*4;
-      for(var c=0;c<3;c++){
-        var center=copy[idx+c];
-        var blur=(
-          copy[((y-1)*w+(x-1))*4+c]+copy[((y-1)*w+x)*4+c]+copy[((y-1)*w+(x+1))*4+c]+
-          copy[(y*w+(x-1))*4+c]+copy[(y*w+x)*4+c]+copy[(y*w+(x+1))*4+c]+
-          copy[((y+1)*w+(x-1))*4+c]+copy[((y+1)*w+x)*4+c]+copy[((y+1)*w+(x+1))*4+c]
-        )/9;
-        var sharp=center+(center-blur)*amount;
-        d[idx+c]=clamp(sharp);
-      }
-    }
+  for(var i = 0; i < d.length; i += 4){
+    var r = d[i] * rGain, g = d[i + 1] * gGain, b = d[i + 2] * bGain;
+    // S-curve خفيف جداً
+    r = 255 * curve(r / 255);
+    g = 255 * curve(g / 255);
+    b = 255 * curve(b / 255);
+    d[i] = clamp(r); d[i + 1] = clamp(g); d[i + 2] = clamp(b);
   }
+  ctx.putImageData(id, 0, 0);
+}
+
+function curve(x){
+  // S-curve ناعم بمعامل 1.05 فقط (لا يسبب تشويش)
+  if(x < 0.5) return 0.5 * Math.pow(2 * x, 1.05);
+  return 1 - 0.5 * Math.pow(2 * (1 - x), 1.05);
 }
 
 // ===== التعديل =====
 function openEdit(id){
-  var p=pages.find(function(x){return x.id===id});if(!p)return;
-  editingPageId=id;editFilter=p.filter||'none';editRotation=p.rotation||0;
-  var im=new Image();
-  im.onload=function(){editImg=im;drawEdit();syncFilters();editModal.classList.add('active')};
-  im.src=p.dataUrl;
+  var p = pages.find(function(x){ return x.id === id; });
+  if(!p){ toast('⚠️ الصفحة غير موجودة', true); return; }
+
+  editingPageId = id;
+  editFilter = p.filter || 'none';
+  editRotation = p.rotation || 0;
+  editImg = null;
+
+  // نرسم شاشة انتظار خفيفة على الكانفاس نفسه
+  var ctx = editCanvas.getContext('2d');
+  editCanvas.width = 300;
+  editCanvas.height = 200;
+  ctx.fillStyle = '#161a22';
+  ctx.fillRect(0, 0, 300, 200);
+  ctx.fillStyle = '#8a94a6';
+  ctx.font = '14px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('جاري التحميل...', 150, 105);
+  editModal.classList.add('active');
+
+  var im = new Image();
+  im.onload = function(){
+    if(!im.naturalWidth || !im.naturalHeight){
+      toast('⚠️ تعذر قراءة الصورة', true);
+      closeEdit();
+      return;
+    }
+    editImg = im;
+    drawEdit();
+    syncFilters();
+  };
+  im.onerror = function(){
+    toast('⚠️ فشل تحميل الصورة', true);
+    closeEdit();
+  };
+  im.src = p.dataUrl;
 }
+
 function drawEdit(){
-  if(!editImg)return;
-  var sw=editRotation%180!==0;
-  var w=sw?editImg.height:editImg.width,h=sw?editImg.width:editImg.height;
-  editCanvas.width=w;editCanvas.height=h;
-  var ctx=editCanvas.getContext('2d');
-  ctx.save();ctx.translate(w/2,h/2);ctx.rotate(editRotation*Math.PI/180);
-  ctx.drawImage(editImg,-editImg.width/2,-editImg.height/2);ctx.restore();
-  if(editFilter!=='none'){
-    var id=ctx.getImageData(0,0,w,h);
-    if(editFilter==='auto')enhanceImageData(id,w,h);
-    else applyFilter(id,editFilter);
-    ctx.putImageData(id,0,0);
+  if(!editImg || !editImg.naturalWidth) return;
+  var sw = editRotation % 180 !== 0;
+  var w = sw ? editImg.naturalHeight : editImg.naturalWidth;
+  var h = sw ? editImg.naturalWidth : editImg.naturalHeight;
+
+  // حد أقصى 2000px لتفادي تجميد الجهاز
+  var maxDim = 2000;
+  if(Math.max(w, h) > maxDim){
+    var k = maxDim / Math.max(w, h);
+    w = Math.round(w * k);
+    h = Math.round(h * k);
+  }
+
+  editCanvas.width = w;
+  editCanvas.height = h;
+  var ctx = editCanvas.getContext('2d');
+
+  // خلفية بيضاء صريحة
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.save();
+  ctx.translate(w / 2, h / 2);
+  ctx.rotate(editRotation * Math.PI / 180);
+  var dw = sw ? h : w;
+  var dh = sw ? w : h;
+  ctx.drawImage(editImg, -dw / 2, -dh / 2, dw, dh);
+  ctx.restore();
+
+  if(editFilter !== 'none'){
+    var id = ctx.getImageData(0, 0, w, h);
+    if(editFilter === 'auto') enhanceImageData(id, w, h);
+    else applyFilter(id, editFilter);
+    ctx.putImageData(id, 0, 0);
   }
 }
-function applyFilter(imgData,type){
-  var d=imgData.data;
-  for(var i=0;i<d.length;i+=4){
-    var r=d[i],g=d[i+1],b=d[i+2];
-    if(type==='gray'){var v=.299*r+.587*g+.114*b;d[i]=d[i+1]=d[i+2]=v}
-    else if(type==='bw'){var v=.299*r+.587*g+.114*b;var t=v>128?255:0;d[i]=d[i+1]=d[i+2]=t}
-    else if(type==='contrast'){var f=1.8;d[i]=Math.max(0,Math.min(255,(r-128)*f+128));d[i+1]=Math.max(0,Math.min(255,(g-128)*f+128));d[i+2]=Math.max(0,Math.min(255,(b-128)*f+128))}
-    else if(type==='bright'){d[i]=Math.max(0,Math.min(255,r+40));d[i+1]=Math.max(0,Math.min(255,g+40));d[i+2]=Math.max(0,Math.min(255,b+40))}
+
+function enhanceImageData(id, w, h){
+  var d = id.data;
+  var rSum = 0, gSum = 0, bSum = 0, n = w * h;
+  for(var i = 0; i < d.length; i += 4){
+    rSum += d[i]; gSum += d[i + 1]; bSum += d[i + 2];
+  }
+  var rAvg = rSum / n, gAvg = gSum / n, bAvg = bSum / n;
+  var target = 195;
+  var rGain = Math.max(0.85, Math.min(1.45, target / Math.max(1, rAvg)));
+  var gGain = Math.max(0.85, Math.min(1.45, target / Math.max(1, gAvg)));
+  var bGain = Math.max(0.85, Math.min(1.45, target / Math.max(1, bAvg)));
+
+  for(var i = 0; i < d.length; i += 4){
+    var r = clamp(d[i] * rGain);
+    var g = clamp(d[i + 1] * gGain);
+    var b = clamp(d[i + 2] * bGain);
+    d[i] = clamp(255 * curve(r / 255));
+    d[i + 1] = clamp(255 * curve(g / 255));
+    d[i + 2] = clamp(255 * curve(b / 255));
   }
 }
-function syncFilters(){filterRow.querySelectorAll('button').forEach(function(b){b.classList.toggle('active',b.dataset.filter===editFilter)})}
-filterRow.querySelectorAll('button').forEach(function(b){b.onclick=function(){editFilter=b.dataset.filter;syncFilters();drawEdit()}});
 
-document.getElementById('rotateLeft').onclick=function(){editRotation=(editRotation-90+360)%360;drawEdit()};
-document.getElementById('rotateRight').onclick=function(){editRotation=(editRotation+90)%360;drawEdit()};
-document.getElementById('saveEdit').onclick=function(){
-  if(!editingPageId)return;
-  var p=pages.find(function(x){return x.id===editingPageId});if(!p)return;
-  p.dataUrl=editCanvas.toDataURL('image/jpeg',0.95);
-  p.filter=editFilter;p.rotation=editRotation;
-  closeEdit();updateUI();saveSoon();
+function applyFilter(imgData, type){
+  var d = imgData.data;
+  for(var i = 0; i < d.length; i += 4){
+    var r = d[i], g = d[i + 1], b = d[i + 2];
+    if(type === 'gray'){
+      var v = 0.299 * r + 0.587 * g + 0.114 * b;
+      d[i] = d[i + 1] = d[i + 2] = v;
+    } else if(type === 'bw'){
+      var v = 0.299 * r + 0.587 * g + 0.114 * b;
+      var t = v > 128 ? 255 : 0;
+      d[i] = d[i + 1] = d[i + 2] = t;
+    } else if(type === 'contrast'){
+      var f = 1.8;
+      d[i] = clamp((r - 128) * f + 128);
+      d[i + 1] = clamp((g - 128) * f + 128);
+      d[i + 2] = clamp((b - 128) * f + 128);
+    } else if(type === 'bright'){
+      d[i] = clamp(r + 40);
+      d[i + 1] = clamp(g + 40);
+      d[i + 2] = clamp(b + 40);
+    }
+  }
+}
+
+function syncFilters(){
+  filterRow.querySelectorAll('button').forEach(function(b){
+    b.classList.toggle('active', b.dataset.filter === editFilter);
+  });
+}
+filterRow.querySelectorAll('button').forEach(function(b){
+  b.onclick = function(){
+    editFilter = b.dataset.filter;
+    syncFilters();
+    drawEdit();
+  };
+});
+
+document.getElementById('rotateLeft').onclick = function(){
+  editRotation = (editRotation - 90 + 360) % 360;
+  drawEdit();
 };
-document.getElementById('editClose').onclick=closeEdit;
-function closeEdit(){editModal.classList.remove('active');editingPageId=null;editImg=null}
-
-// ===== زر قص تلقائي من شاشة التعديل =====
-document.getElementById('btnAutoCrop').onclick=function(){
-  if(!editImg)return;
-  var sw=editRotation%180!==0;
-  var w=sw?editImg.height:editImg.width,h=sw?editImg.width:editImg.height;
-  var c=document.createElement('canvas');c.width=w;c.height=h;
-  var ctx=c.getContext('2d');
-  ctx.save();ctx.translate(w/2,h/2);ctx.rotate(editRotation*Math.PI/180);
-  ctx.drawImage(editImg,-editImg.width/2,-editImg.height/2);ctx.restore();
-  cropSrc=c;cropPageId=editingPageId;cropOnCommit=function(){closeEdit()};
-  cropCorners=detectCorners(c);
-  openCrop();
+document.getElementById('rotateRight').onclick = function(){
+  editRotation = (editRotation + 90) % 360;
+  drawEdit();
 };
+document.getElementById('saveEdit').onclick = function(){
+  if(!editingPageId) return;
+  var p = pages.find(function(x){ return x.id === editingPageId; });
+  if(!p) return;
+  p.dataUrl = editCanvas.toDataURL('image/jpeg', 0.95);
+  p.filter = editFilter;
+  p.rotation = editRotation;
+  closeEdit();
+  updateUI();
+  saveSoon();
+  toast('✓ تم حفظ التعديل');
+};
+document.getElementById('editClose').onclick = closeEdit;
+function closeEdit(){
+  editModal.classList.remove('active');
+  editingPageId = null;
+  editImg = null;
+}
 
-// فتح القص مباشرة على صفحة جديدة (من الكاميرا)
-function openCropFor(pageId){
-  var p=pages.find(function(x){return x.id===pageId});if(!p)return;
-  var im=new Image();
-  im.onload=function(){
-    var c=document.createElement('canvas');c.width=im.width;c.height=im.height;
-    c.getContext('2d').drawImage(im,0,0);
-    cropSrc=c;cropPageId=pageId;cropOnCommit=null;
-    cropCorners=detectCorners(c);
+// ===== زر قص من شاشة التعديل =====
+document.getElementById('btnAutoCrop').onclick = function(){
+  if(!editingPageId){ return; }
+  var p = pages.find(function(x){ return x.id === editingPageId; });
+  if(!p) return;
+  var im = new Image();
+  im.onload = function(){
+    var c = document.createElement('canvas');
+    c.width = im.width;
+    c.height = im.height;
+    c.getContext('2d').drawImage(im, 0, 0);
+    cropSrc = c;
+    cropPageId = p.id;
+    cropOnDone = null;
+    cropCorners = detectCorners(c);
     openCrop();
   };
-  im.src=p.dataUrl;
+  im.src = p.dataUrl;
+};
+
+// ===== فتح القص على صفحة (بعد التصوير مباشرة) =====
+function openCropFor(pageId){
+  var p = pages.find(function(x){ return x.id === pageId; });
+  if(!p) return;
+  var im = new Image();
+  im.onload = function(){
+    var c = document.createElement('canvas');
+    c.width = im.width;
+    c.height = im.height;
+    c.getContext('2d').drawImage(im, 0, 0);
+    cropSrc = c;
+    cropPageId = pageId;
+    cropOnDone = null;
+    cropCorners = detectCorners(c);
+    openCrop();
+  };
+  im.src = p.dataUrl;
 }
 
-// ===== خوارزمية اكتشاف الحواف (Sobel + Otsu + Line Fit) =====
+// ===== اكتشاف الحواف (Sobel + Otsu + RANSAC مبسط) =====
 function detectCorners(src){
-  var max=480,sc=Math.min(1,max/Math.max(src.width,src.height));
-  var sw=Math.round(src.width*sc),sh=Math.round(src.height*sc);
-  var sm=document.createElement('canvas');sm.width=sw;sm.height=sh;
-  var sx=sm.getContext('2d');sx.drawImage(src,0,0,sw,sh);
-  var img=sx.getImageData(0,0,sw,sh),d=img.data;
-  var gray=new Uint8Array(sw*sh),hist=new Array(256).fill(0);
-  for(var i=0;i<sw*sh;i++){
-    var j=i*4,v=(.299*d[j]+.587*d[j+1]+.114*d[j+2])|0;
-    gray[i]=v;hist[v]++;
-  }
-  // Otsu threshold
-  var total=sw*sh,sumAll=0;
-  for(var t=0;t<256;t++)sumAll+=t*hist[t];
-  var sumB=0,wB=0,maxVar=0,th=128;
-  for(var t=0;t<256;t++){
-    wB+=hist[t];if(!wB)continue;
-    var wF=total-wB;if(!wF)break;
-    sumB+=t*hist[t];
-    var mB=sumB/wB,mF=(sumAll-sumB)/wF;
-    var between=wB*wF*(mB-mF)*(mB-mF);
-    if(between>maxVar){maxVar=between;th=t}
-  }
-  // Sobel magnitude
-  var mag=new Uint8Array(sw*sh);
-  for(var y=1;y<sh-1;y++){
-    for(var x=1;x<sw-1;x++){
-      var idx=y*sw+x;
-      var gx=-gray[idx-sw-1]-2*gray[idx-1]-gray[idx+sw-1]+gray[idx-sw+1]+2*gray[idx+1]+gray[idx+sw+1];
-      var gy=-gray[idx-sw-1]-2*gray[idx-sw]-gray[idx-sw+1]+gray[idx+sw-1]+2*gray[idx+sw]+gray[idx+sw+1];
-      mag[idx]=Math.min(255,Math.sqrt(gx*gx+gy*gy));
-    }
-  }
-  // نجمع نقاط الحدود بأقصى تدرج على كل صف/عمود
-  var topPts=[],bottomPts=[],leftPts=[],rightPts=[];
-  var stepX=Math.max(2,Math.floor(sw/50)),stepY=Math.max(2,Math.floor(sh/50));
+  var max = 480;
+  var sc = Math.min(1, max / Math.max(src.width, src.height));
+  var sw = Math.round(src.width * sc);
+  var sh = Math.round(src.height * sc);
 
-  for(var x=0;x<sw;x+=stepX){
-    // أعلى: أول بكسل قوي حدّياً من الأعلى
-    var bestY=-1,bestM=0;
-    for(var y=0;y<sh;y++){
-      var v=mag[y*sw+x];
-      if(v>60 && v>bestM){bestM=v;bestY=y;break}
-    }
-    if(bestY>=0)topPts.push({x:x,y:bestY});
-    // أسفل: من الأسفل
-    bestY=-1;bestM=0;
-    for(var y=sh-1;y>=0;y--){
-      var v=mag[y*sw+x];
-      if(v>60 && v>bestM){bestM=v;bestY=y;break}
-    }
-    if(bestY>=0)bottomPts.push({x:x,y:bestY});
-  }
-  for(var y=0;y<sh;y+=stepY){
-    var bestX=-1,bestM=0;
-    for(var x=0;x<sw;x++){
-      var v=mag[y*sw+x];
-      if(v>60 && v>bestM){bestM=v;bestX=x;break}
-    }
-    if(bestX>=0)leftPts.push({x:bestX,y:y});
-    bestX=-1;bestM=0;
-    for(var x=sw-1;x>=0;x--){
-      var v=mag[y*sw+x];
-      if(v>60 && v>bestM){bestM=v;bestX=x;break}
-    }
-    if(bestX>=0)rightPts.push({x:bestX,y:y});
+  var sm = document.createElement('canvas');
+  sm.width = sw; sm.height = sh;
+  var sx = sm.getContext('2d');
+  sx.drawImage(src, 0, 0, sw, sh);
+
+  var img = sx.getImageData(0, 0, sw, sh);
+  var d = img.data;
+
+  var gray = new Uint8Array(sw * sh);
+  var hist = new Array(256).fill(0);
+  for(var i = 0; i < sw * sh; i++){
+    var j = i * 4;
+    var v = (0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2]) | 0;
+    gray[i] = v;
+    hist[v]++;
   }
 
-  // فلترة النقاط الشاذة (outliers) قبل ملاءمة الخط
-  function filterOutliers(pts){
-    if(pts.length<6)return pts;
-    // sort by x (for horizontal) or y
-    var sorted=pts.slice().sort(function(a,b){return (a.x+a.y)-(b.x+b.y)});
-    return sorted;
+  // Sobel
+  var mag = new Uint8Array(sw * sh);
+  for(var y = 1; y < sh - 1; y++){
+    for(var x = 1; x < sw - 1; x++){
+      var idx = y * sw + x;
+      var gx = -gray[idx - sw - 1] - 2 * gray[idx - 1] - gray[idx + sw - 1]
+             + gray[idx - sw + 1] + 2 * gray[idx + 1] + gray[idx + sw + 1];
+      var gy = -gray[idx - sw - 1] - 2 * gray[idx - sw] - gray[idx - sw + 1]
+             + gray[idx + sw - 1] + 2 * gray[idx + sw] + gray[idx + sw + 1];
+      mag[idx] = Math.min(255, Math.sqrt(gx * gx + gy * gy));
+    }
+  }
+
+  var topPts = [], bottomPts = [], leftPts = [], rightPts = [];
+  var stepX = Math.max(2, Math.floor(sw / 50));
+  var stepY = Math.max(2, Math.floor(sh / 50));
+
+  for(var x = 0; x < sw; x += stepX){
+    var bestY = -1, bestM = 0;
+    for(var y = 0; y < sh; y++){
+      var v = mag[y * sw + x];
+      if(v > 60 && v > bestM){ bestM = v; bestY = y; break; }
+    }
+    if(bestY >= 0) topPts.push({ x: x, y: bestY });
+
+    bestY = -1; bestM = 0;
+    for(var y = sh - 1; y >= 0; y--){
+      var v = mag[y * sw + x];
+      if(v > 60 && v > bestM){ bestM = v; bestY = y; break; }
+    }
+    if(bestY >= 0) bottomPts.push({ x: x, y: bestY });
+  }
+  for(var y = 0; y < sh; y += stepY){
+    var bestX = -1, bestM = 0;
+    for(var x = 0; x < sw; x++){
+      var v = mag[y * sw + x];
+      if(v > 60 && v > bestM){ bestM = v; bestX = x; break; }
+    }
+    if(bestX >= 0) leftPts.push({ x: bestX, y: y });
+
+    bestX = -1; bestM = 0;
+    for(var x = sw - 1; x >= 0; x--){
+      var v = mag[y * sw + x];
+      if(v > 60 && v > bestM){ bestM = v; bestX = x; break; }
+    }
+    if(bestX >= 0) rightPts.push({ x: bestX, y: y });
   }
 
   function fitLine(pts){
-    if(pts.length<3)return null;
-    // نأخذ عينة عشوائية/RANSAC مبسّط
-    var bestLine=null,bestInliers=0;
-    for(var iter=0;iter<40;iter++){
-      var i=Math.floor(Math.random()*pts.length);
-      var j=Math.floor(Math.random()*pts.length);
-      if(i===j)continue;
-      var p1=pts[i],p2=pts[j];
-      var dx=p2.x-p1.x,dy=p2.y-p1.y;
-      if(Math.abs(dx)<1e-6 && Math.abs(dy)<1e-6)continue;
-      var A=dy,B=-dx,C=-A*p1.x-B*p1.y;
-      var norm=Math.sqrt(A*A+B*B);
-      var inliers=0;
-      for(var k=0;k<pts.length;k++){
-        var dist=Math.abs(A*pts[k].x+B*pts[k].y+C)/norm;
-        if(dist<8)inliers++;
+    if(pts.length < 3) return null;
+    var bestLine = null, bestInliers = 0;
+    for(var iter = 0; iter < 40; iter++){
+      var i = Math.floor(Math.random() * pts.length);
+      var j = Math.floor(Math.random() * pts.length);
+      if(i === j) continue;
+      var p1 = pts[i], p2 = pts[j];
+      var dx = p2.x - p1.x, dy = p2.y - p1.y;
+      if(Math.abs(dx) < 1e-6 && Math.abs(dy) < 1e-6) continue;
+      var A = dy, B = -dx, C = -A * p1.x - B * p1.y;
+      var norm = Math.sqrt(A * A + B * B);
+      var inliers = 0, ins = [];
+      for(var k = 0; k < pts.length; k++){
+        var dist = Math.abs(A * pts[k].x + B * pts[k].y + C) / norm;
+        if(dist < 8){ inliers++; ins.push(pts[k]); }
       }
-      if(inliers>bestInliers){
-        bestInliers=inliers;
-        // ملاءمة بالمربعات الصغرى على الـ inliers
-        var ins=[];
-        for(var k=0;k<pts.length;k++){
-          var dist=Math.abs(A*pts[k].x+B*pts[k].y+C)/norm;
-          if(dist<8)ins.push(pts[k]);
-        }
-        if(ins.length>=2){
-          var sx=0,sy=0,sxx=0,sxy=0,n=ins.length;
-          ins.forEach(function(p){sx+=p.x;sy+=p.y;sxx+=p.x*p.x;sxy+=p.x*p.y});
-          var den=n*sxx-sx*sx;
-          if(Math.abs(den)>1e-6){
-            var m=(n*sxy-sx*sy)/den,c=(sy-m*sx)/n;
-            bestLine={m:m,c:c};
-          }
+      if(inliers > bestInliers && ins.length >= 2){
+        bestInliers = inliers;
+        var sx3 = 0, sy3 = 0, sxx = 0, sxy = 0, n = ins.length;
+        ins.forEach(function(p){ sx3 += p.x; sy3 += p.y; sxx += p.x * p.x; sxy += p.x * p.y; });
+        var den = n * sxx - sx3 * sx3;
+        if(Math.abs(den) > 1e-6){
+          var m = (n * sxy - sx3 * sy3) / den;
+          var c = (sy3 - m * sx3) / n;
+          bestLine = { m: m, c: c };
         }
       }
     }
     return bestLine;
   }
-
-  // ملاءمة الخطوط: أعلى/أسفل أفقية، يسار/يمين عمودية
-  function fitV(pts){var swp=pts.map(function(p){return{x:p.y,y:p.x}});var l=fitLine(swp);return l?{m:l.m,c:l.c}:null}
-
-  var topLine=fitLine(topPts);
-  var botLine=fitLine(bottomPts);
-  var leftLine=fitV(leftPts);
-  var rightLine=fitV(rightPts);
-
-  function intersect(h,v){
-    if(!h||!v)return null;
-    var m1=h.m,c1=h.c,m2=v.m,c2=v.c,den=1-m1*m2;
-    if(Math.abs(den)<1e-6)return null;
-    var y=(m1*c2+c1)/den,x=m2*y+c2;
-    return{x:x,y:y};
+  function fitV(pts){
+    var swp = pts.map(function(p){ return { x: p.y, y: p.x }; });
+    var l = fitLine(swp);
+    return l ? { m: l.m, c: l.c } : null;
   }
 
-  var cs=null;
-  if(topLine&&botLine&&leftLine&&rightLine){
-    var p1=intersect(topLine,leftLine);
-    var p2=intersect(topLine,rightLine);
-    var p3=intersect(botLine,rightLine);
-    var p4=intersect(botLine,leftLine);
-    if(p1&&p2&&p3&&p4){
-      cs=[p1,p2,p3,p4];
-    }
+  var topLine = fitLine(topPts);
+  var botLine = fitLine(bottomPts);
+  var leftLine = fitV(leftPts);
+  var rightLine = fitV(rightPts);
+
+  function intersect(h, v){
+    if(!h || !v) return null;
+    var m1 = h.m, c1 = h.c, m2 = v.m, c2 = v.c;
+    var den = 1 - m1 * m2;
+    if(Math.abs(den) < 1e-6) return null;
+    var y = (m1 * c2 + c1) / den;
+    var x = m2 * y + c2;
+    return { x: x, y: y };
   }
 
-  // fallback: مستطيل بإحاطة نقاط الحدود
+  var cs = null;
+  if(topLine && botLine && leftLine && rightLine){
+    var p1 = intersect(topLine, leftLine);
+    var p2 = intersect(topLine, rightLine);
+    var p3 = intersect(botLine, rightLine);
+    var p4 = intersect(botLine, leftLine);
+    if(p1 && p2 && p3 && p4) cs = [p1, p2, p3, p4];
+  }
+
   if(!cs){
-    var minX=sw,maxX=0,minY=sh,maxY=0;
-    topPts.concat(bottomPts).forEach(function(p){minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y)});
-    leftPts.concat(rightPts).forEach(function(p){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x)});
-    if(minX>=maxX-10||minY>=maxY-10){
-      cs=[{x:0,y:0},{x:sw-1,y:0},{x:sw-1,y:sh-1},{x:0,y:sh-1}];
+    var minX = sw, maxX = 0, minY = sh, maxY = 0;
+    topPts.concat(bottomPts).forEach(function(p){ minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); });
+    leftPts.concat(rightPts).forEach(function(p){ minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); });
+    if(minX >= maxX - 10 || minY >= maxY - 10){
+      cs = [{ x: 0, y: 0 }, { x: sw - 1, y: 0 }, { x: sw - 1, y: sh - 1 }, { x: 0, y: sh - 1 }];
     } else {
-      cs=[{x:minX,y:minY},{x:maxX,y:minY},{x:maxX,y:maxY},{x:minX,y:maxY}];
+      cs = [{ x: minX, y: minY }, { x: maxX, y: minY }, { x: maxX, y: maxY }, { x: minX, y: maxY }];
     }
   }
 
-  // نحول إلى إحداثيات الصورة الأصلية ونرتب
-  cs=cs.map(function(p){return{
-    x:Math.max(0,Math.min(sw,p.x)),
-    y:Math.max(0,Math.min(sh,p.y))
-  }});
-  cs=cs.map(function(p){return{x:Math.round(p.x/sc),y:Math.round(p.y/sc)}});
+  cs = cs.map(function(p){
+    return { x: Math.max(0, Math.min(sw, p.x)), y: Math.max(0, Math.min(sh, p.y)) };
+  });
+  cs = cs.map(function(p){
+    return { x: Math.round(p.x / sc), y: Math.round(p.y / sc) };
+  });
   return orderCorners(cs);
 }
 
 function orderCorners(pts){
-  var s=pts.slice();
-  s.sort(function(a,b){return(a.x+a.y)-(b.x+b.y)});
-  var tl=s[0],br=s[s.length-1];
-  s.sort(function(a,b){return(a.x-a.y)-(b.x-b.y)});
-  var bl=s[0],tr=s[s.length-1];
-  return[tl,tr,br,bl];
+  var s = pts.slice();
+  s.sort(function(a, b){ return (a.x + a.y) - (b.x + b.y); });
+  var tl = s[0], br = s[s.length - 1];
+  s.sort(function(a, b){ return (a.x - a.y) - (b.x - b.y); });
+  var bl = s[0], tr = s[s.length - 1];
+  return [tl, tr, br, bl];
 }
 
 // ===== شاشة القص =====
 function openCrop(){
-  var mw=Math.min(window.innerWidth-24,900),mh=window.innerHeight*.55;
-  var r=Math.min(mw/cropSrc.width,mh/cropSrc.height,1);
-  cropCanvas.width=Math.round(cropSrc.width*r);
-  cropCanvas.height=Math.round(cropSrc.height*r);
-  cropCanvas._ratio=r;
-  cropCanvas._corners=cropCorners.map(function(p){return{x:p.x*r,y:p.y*r}});
+  var mw = Math.min(window.innerWidth - 24, 900);
+  var mh = window.innerHeight * 0.55;
+  var r = Math.min(mw / cropSrc.width, mh / cropSrc.height, 1);
+  cropCanvas.width = Math.round(cropSrc.width * r);
+  cropCanvas.height = Math.round(cropSrc.height * r);
+  cropCanvas._ratio = r;
+  cropCanvas._corners = cropCorners.map(function(p){ return { x: p.x * r, y: p.y * r }; });
   drawCrop();
   cropModal.classList.add('active');
 }
+
 function drawCrop(){
-  var ctx=cropCanvas.getContext('2d'),cs=cropCanvas._corners;
-  ctx.clearRect(0,0,cropCanvas.width,cropCanvas.height);
-  ctx.drawImage(cropSrc,0,0,cropCanvas.width,cropCanvas.height);
-  ctx.save();ctx.fillStyle='rgba(0,0,0,.55)';ctx.beginPath();
-  ctx.rect(0,0,cropCanvas.width,cropCanvas.height);
-  ctx.moveTo(cs[0].x,cs[0].y);for(var i=1;i<4;i++)ctx.lineTo(cs[i].x,cs[i].y);
-  ctx.closePath();ctx.fill('evenodd');ctx.restore();
-  ctx.strokeStyle='#2d7ff9';ctx.lineWidth=2;ctx.beginPath();
-  ctx.moveTo(cs[0].x,cs[0].y);for(var i=1;i<4;i++)ctx.lineTo(cs[i].x,cs[i].y);
-  ctx.closePath();ctx.stroke();
+  var ctx = cropCanvas.getContext('2d');
+  var cs = cropCanvas._corners;
+  ctx.clearRect(0, 0, cropCanvas.width, cropCanvas.height);
+  ctx.drawImage(cropSrc, 0, 0, cropCanvas.width, cropCanvas.height);
+
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,.55)';
+  ctx.beginPath();
+  ctx.rect(0, 0, cropCanvas.width, cropCanvas.height);
+  ctx.moveTo(cs[0].x, cs[0].y);
+  for(var i = 1; i < 4; i++) ctx.lineTo(cs[i].x, cs[i].y);
+  ctx.closePath();
+  ctx.fill('evenodd');
+  ctx.restore();
+
+  ctx.strokeStyle = '#2d7ff9';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cs[0].x, cs[0].y);
+  for(var i = 1; i < 4; i++) ctx.lineTo(cs[i].x, cs[i].y);
+  ctx.closePath();
+  ctx.stroke();
+
   cs.forEach(function(p){
-    ctx.fillStyle='#ffcc00';ctx.strokeStyle='#1a1a1a';ctx.lineWidth=2;
-    ctx.beginPath();ctx.arc(p.x,p.y,12,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle = '#ffcc00';
+    ctx.strokeStyle = '#1a1a1a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
   });
 }
-function getPt(e){
-  var rc=cropCanvas.getBoundingClientRect(),sx=cropCanvas.width/rc.width,sy=cropCanvas.height/rc.height;
-  var cx=e.touches?e.touches[0].clientX:e.clientX,cy=e.touches?e.touches[0].clientY:e.clientY;
-  return{x:(cx-rc.left)*sx,y:(cy-rc.top)*sy};
-}
-function near(p){var cs=cropCanvas._corners,best=-1,bd=30;cs.forEach(function(c,i){var d=Math.hypot(c.x-p.x,c.y-p.y);if(d<bd){bd=d;best=i}});return best}
-cropCanvas.addEventListener('pointerdown',function(e){e.preventDefault();var i=near(getPt(e));if(i>=0){cropDrag=i;cropCanvas.setPointerCapture(e.pointerId)}});
-cropCanvas.addEventListener('pointermove',function(e){if(cropDrag<0)return;e.preventDefault();var p=getPt(e);cropCanvas._corners[cropDrag]={x:Math.max(0,Math.min(cropCanvas.width,p.x)),y:Math.max(0,Math.min(cropCanvas.height,p.y))};drawCrop()});
-cropCanvas.addEventListener('pointerup',function(){cropDrag=-1});
-cropCanvas.addEventListener('pointercancel',function(){cropDrag=-1});
 
-document.getElementById('cropClose').onclick=function(){
+function getPt(e){
+  var rc = cropCanvas.getBoundingClientRect();
+  var sx = cropCanvas.width / rc.width;
+  var sy = cropCanvas.height / rc.height;
+  var cx = e.touches ? e.touches[0].clientX : e.clientX;
+  var cy = e.touches ? e.touches[0].clientY : e.clientY;
+  return { x: (cx - rc.left) * sx, y: (cy - rc.top) * sy };
+}
+function nearCorner(p){
+  var cs = cropCanvas._corners, best = -1, bd = 30;
+  cs.forEach(function(c, i){
+    var d = Math.hypot(c.x - p.x, c.y - p.y);
+    if(d < bd){ bd = d; best = i; }
+  });
+  return best;
+}
+cropCanvas.addEventListener('pointerdown', function(e){
+  e.preventDefault();
+  var i = nearCorner(getPt(e));
+  if(i >= 0){ cropDrag = i; cropCanvas.setPointerCapture(e.pointerId); }
+});
+cropCanvas.addEventListener('pointermove', function(e){
+  if(cropDrag < 0) return;
+  e.preventDefault();
+  var p = getPt(e);
+  cropCanvas._corners[cropDrag] = {
+    x: Math.max(0, Math.min(cropCanvas.width, p.x)),
+    y: Math.max(0, Math.min(cropCanvas.height, p.y))
+  };
+  drawCrop();
+});
+cropCanvas.addEventListener('pointerup', function(){ cropDrag = -1; });
+cropCanvas.addEventListener('pointercancel', function(){ cropDrag = -1; });
+
+document.getElementById('cropClose').onclick = function(){
   cropModal.classList.remove('active');
-  cropSrc=null;
-  if(cropOnCommit)cropOnCommit();
-  // إذا جاء من الكاميرا ولم يُقصّ، الصفحة موجودة أصلاً
+  cropSrc = null;
+  if(cropOnDone){ cropOnDone(); cropOnDone = null; }
 };
-document.getElementById('cropReset').onclick=function(){
-  var cs=detectCorners(cropSrc),r=cropCanvas._ratio;
-  cropCanvas._corners=cs.map(function(p){return{x:p.x*r,y:p.y*r}});
+document.getElementById('cropReset').onclick = function(){
+  var cs = detectCorners(cropSrc);
+  var r = cropCanvas._ratio;
+  cropCanvas._corners = cs.map(function(p){ return { x: p.x * r, y: p.y * r }; });
   drawCrop();
 };
-document.getElementById('cropApply').onclick=function(){
-  showProc('جاري تطبيق القص وتصحيح المنظور...');
-  setTimeout(function(){
-    var r=cropCanvas._ratio,cs=cropCanvas._corners.map(function(p){return{x:p.x/r,y:p.y/r}});
-    var out=warp(cropSrc,cs);
-    var p=pages.find(function(x){return x.id===cropPageId});
-    if(p){
-      p.dataUrl=out.toDataURL('image/jpeg',0.95);
-      p.filter='none';p.rotation=0;
-    }
-    cropModal.classList.remove('active');
-    cropSrc=null;
-    if(cropOnCommit){cropOnCommit();cropOnCommit=null}
-    updateUI();saveSoon();
-    hideProc();
-    toast('✓ تم القص');
-  },50);
+document.getElementById('cropApply').onclick = function(){
+  var r = cropCanvas._ratio;
+  var cs = cropCanvas._corners.map(function(p){ return { x: p.x / r, y: p.y / r }; });
+  var out = warp(cropSrc, cs);
+  var p = pages.find(function(x){ return x.id === cropPageId; });
+  if(p){
+    p.dataUrl = out.toDataURL('image/jpeg', 0.95);
+    p.filter = 'none';
+    p.rotation = 0;
+  }
+  cropModal.classList.remove('active');
+  cropSrc = null;
+  if(cropOnDone){ cropOnDone(); cropOnDone = null; }
+  updateUI();
+  saveSoon();
+  toast('✓ تم القص');
 };
 
 // ===== تصحيح المنظور =====
-function warp(src,cs){
-  var tl=cs[0],tr=cs[1],br=cs[2],bl=cs[3];
-  var wT=Math.hypot(tr.x-tl.x,tr.y-tl.y),wB=Math.hypot(br.x-bl.x,br.y-bl.y);
-  var hL=Math.hypot(bl.x-tl.x,bl.y-tl.y),hR=Math.hypot(br.x-tr.x,br.y-tr.y);
-  var oW=Math.round(Math.max(wT,wB)),oH=Math.round(Math.max(hL,hR));
-  if(oW<10||oH<10)return src;
-  var m=solvePerspective([[0,0],[oW,0],[oW,oH],[0,oH]],[[tl.x,tl.y],[tr.x,tr.y],[br.x,br.y],[bl.x,bl.y]]);
-  var sctx=src.getContext('2d'),sd=sctx.getImageData(0,0,src.width,src.height);
-  var oc=document.createElement('canvas');oc.width=oW;oc.height=oH;
-  var octx=oc.getContext('2d'),oi=octx.createImageData(oW,oH);
-  var sw=src.width,sh=src.height;
-  for(var y=0;y<oH;y++)for(var x=0;x<oW;x++){
-    var u=x/oW,v=y/oH,den=m[6]*u+m[7]*v+1;
-    var sx=(m[0]*u+m[1]*v+m[2])/den,sy=(m[3]*u+m[4]*v+m[5])/den;
-    var ix=Math.round(sx),iy=Math.round(sy),oi2=(y*oW+x)*4;
-    if(ix>=0&&ix<sw&&iy>=0&&iy<sh){
-      var si=(iy*sw+ix)*4;
-      oi.data[oi2]=sd.data[si];oi.data[oi2+1]=sd.data[si+1];oi.data[oi2+2]=sd.data[si+2];oi.data[oi2+3]=255;
+function warp(src, cs){
+  var tl = cs[0], tr = cs[1], br = cs[2], bl = cs[3];
+  var wT = Math.hypot(tr.x - tl.x, tr.y - tl.y);
+  var wB = Math.hypot(br.x - bl.x, br.y - bl.y);
+  var hL = Math.hypot(bl.x - tl.x, bl.y - tl.y);
+  var hR = Math.hypot(br.x - tr.x, br.y - tr.y);
+  var oW = Math.round(Math.max(wT, wB));
+  var oH = Math.round(Math.max(hL, hR));
+  if(oW < 10 || oH < 10) return src;
+
+  // حد أقصى 3000px للعرض
+  var maxDim = 3000;
+  if(Math.max(oW, oH) > maxDim){
+    var k = maxDim / Math.max(oW, oH);
+    oW = Math.round(oW * k);
+    oH = Math.round(oH * k);
+  }
+
+  var m = solvePerspective(
+    [[0, 0], [oW, 0], [oW, oH], [0, oH]],
+    [[tl.x, tl.y], [tr.x, tr.y], [br.x, br.y], [bl.x, bl.y]]
+  );
+
+  var sctx = src.getContext('2d');
+  var sd = sctx.getImageData(0, 0, src.width, src.height);
+  var oc = document.createElement('canvas');
+  oc.width = oW; oc.height = oH;
+  var octx = oc.getContext('2d');
+  var oi = octx.createImageData(oW, oH);
+  var sw = src.width, sh = src.height;
+
+  for(var y = 0; y < oH; y++){
+    for(var x = 0; x < oW; x++){
+      var u = x / oW, v = y / oH;
+      var den = m[6] * u + m[7] * v + 1;
+      var sx = (m[0] * u + m[1] * v + m[2]) / den;
+      var sy = (m[3] * u + m[4] * v + m[5]) / den;
+      var ix = Math.round(sx), iy = Math.round(sy);
+      var oi2 = (y * oW + x) * 4;
+      if(ix >= 0 && ix < sw && iy >= 0 && iy < sh){
+        var si = (iy * sw + ix) * 4;
+        oi.data[oi2] = sd.data[si];
+        oi.data[oi2 + 1] = sd.data[si + 1];
+        oi.data[oi2 + 2] = sd.data[si + 2];
+        oi.data[oi2 + 3] = 255;
+      }
     }
   }
-  octx.putImageData(oi,0,0);
+  octx.putImageData(oi, 0, 0);
   return oc;
 }
 
-function solvePerspective(src,dst){
-  var A=[],b=[];
-  for(var i=0;i<4;i++){
-    var u=src[i][0],v=src[i][1],x=dst[i][0],y=dst[i][1];
-    A.push([u,v,1,0,0,0,-u*x,-v*x]);b.push(x);
-    A.push([0,0,0,u,v,1,-u*y,-v*y]);b.push(y);
+function solvePerspective(src, dst){
+  var A = [], b = [];
+  for(var i = 0; i < 4; i++){
+    var u = src[i][0], v = src[i][1];
+    var x = dst[i][0], y = dst[i][1];
+    A.push([u, v, 1, 0, 0, 0, -u * x, -v * x]); b.push(x);
+    A.push([0, 0, 0, u, v, 1, -u * y, -v * y]); b.push(y);
   }
-  var n=8;
-  for(var i=0;i<n;i++){
-    var mr=i;
-    for(var k=i+1;k<n;k++)if(Math.abs(A[k][i])>Math.abs(A[mr][i]))mr=k;
-    var t=A[i];A[i]=A[mr];A[mr]=t;
-    var tb=b[i];b[i]=b[mr];b[mr]=tb;
-    var pv=A[i][i];if(Math.abs(pv)<1e-12)continue;
-    for(var k=i+1;k<n;k++){
-      var f=A[k][i]/pv;
-      for(var j=i;j<n;j++)A[k][j]-=f*A[i][j];
-      b[k]-=f*b[i];
+  var n = 8;
+  for(var i = 0; i < n; i++){
+    var mr = i;
+    for(var k = i + 1; k < n; k++){
+      if(Math.abs(A[k][i]) > Math.abs(A[mr][i])) mr = k;
+    }
+    var t = A[i]; A[i] = A[mr]; A[mr] = t;
+    var tb = b[i]; b[i] = b[mr]; b[mr] = tb;
+    var pv = A[i][i];
+    if(Math.abs(pv) < 1e-12) continue;
+    for(var k = i + 1; k < n; k++){
+      var f = A[k][i] / pv;
+      for(var j = i; j < n; j++) A[k][j] -= f * A[i][j];
+      b[k] -= f * b[i];
     }
   }
-  var x=new Array(n).fill(0);
-  for(var i=n-1;i>=0;i--){
-    var s=b[i];for(var j=i+1;j<n;j++)s-=A[i][j]*x[j];
-    x[i]=Math.abs(A[i][i])>1e-12?s/A[i][i]:0;
+  var x = new Array(n).fill(0);
+  for(var i = n - 1; i >= 0; i--){
+    var s = b[i];
+    for(var j = i + 1; j < n; j++) s -= A[i][j] * x[j];
+    x[i] = Math.abs(A[i][i]) > 1e-12 ? s / A[i][i] : 0;
   }
   return x;
 }
 
 // ===== OCR =====
-function openOCR(id){ocrPageId=id;ocrText.value='';ocrProgress.textContent='جاهز — اضغط "استخراج النص"';ocrModal.classList.add('active')}
-document.getElementById('ocrClose').onclick=function(){ocrModal.classList.remove('active')};
-document.getElementById('ocrRun').onclick=function(){
-  var p=pages.find(function(x){return x.id===ocrPageId});if(!p)return;
-  if(!window.Tesseract){ocrProgress.textContent='⚠️ Tesseract غير محمّلة';return}
-  var runBtn=this;runBtn.disabled=true;ocrProgress.textContent='⏳ تحميل اللغة...';
-  var im=new Image();
-  im.onload=function(){
-    window.Tesseract.recognize(im,'ara+eng',{logger:function(m){
-      if(m.status==='recognizing text')ocrProgress.textContent='⏳ استخراج... '+Math.round(m.progress*100)+'%';
-      else if(m.status)ocrProgress.textContent='⏳ '+m.status;
-    }}).then(function(r){ocrText.value=r.data.text.trim();ocrProgress.textContent='✓ تم الاستخراج'})
-    .catch(function(err){ocrProgress.textContent='⚠️ خطأ: '+err.message})
-    .finally(function(){runBtn.disabled=false});
+function openOCR(id){
+  ocrPageId = id;
+  ocrText.value = '';
+  ocrProgress.textContent = 'جاهز — اضغط "استخراج"';
+  ocrModal.classList.add('active');
+}
+document.getElementById('ocrClose').onclick = function(){ ocrModal.classList.remove('active'); };
+document.getElementById('ocrRun').onclick = function(){
+  var p = pages.find(function(x){ return x.id === ocrPageId; });
+  if(!p) return;
+  if(!window.Tesseract){ ocrProgress.textContent = '⚠️ Tesseract غير محمّلة'; return; }
+
+  var runBtn = this;
+  runBtn.disabled = true;
+  ocrProgress.textContent = '⏳ تحميل اللغة...';
+
+  var im = new Image();
+  im.onload = function(){
+    window.Tesseract.recognize(im, 'ara+eng', {
+      logger: function(m){
+        if(m.status === 'recognizing text') ocrProgress.textContent = '⏳ استخراج... ' + Math.round(m.progress * 100) + '%';
+        else if(m.status) ocrProgress.textContent = '⏳ ' + m.status;
+      }
+    }).then(function(r){
+      ocrText.value = r.data.text.trim();
+      ocrProgress.textContent = '✓ تم الاستخراج';
+    }).catch(function(err){
+      ocrProgress.textContent = '⚠️ خطأ: ' + err.message;
+    }).finally(function(){
+      runBtn.disabled = false;
+    });
   };
-  im.src=p.dataUrl;
+  im.src = p.dataUrl;
 };
-document.getElementById('ocrCopy').onclick=function(){
-  if(!ocrText.value)return;
-  navigator.clipboard.writeText(ocrText.value).then(function(){toast('✓ تم نسخ النص')})
-  .catch(function(){ocrText.select();document.execCommand('copy');toast('✓ تم نسخ النص')});
+document.getElementById('ocrCopy').onclick = function(){
+  if(!ocrText.value) return;
+  navigator.clipboard.writeText(ocrText.value).then(function(){ toast('✓ تم نسخ النص'); })
+  .catch(function(){ ocrText.select(); document.execCommand('copy'); toast('✓ تم نسخ النص'); });
 };
 
-// ===== توليد PDF =====
-function buildPdf(callback){
-  if(!pages.length)return;
-  showProc('جاري بناء ملف PDF...');
+// ===== PDF =====
+function buildPdf(cb){
+  if(!pages.length) return;
   Promise.all(pages.map(function(p){
-    return new Promise(function(res,rej){
-      var im=new Image();
-      im.onload=function(){res({img:im,page:p})};
-      im.onerror=rej;im.src=p.dataUrl;
+    return new Promise(function(res, rej){
+      var im = new Image();
+      im.onload = function(){ res({ img: im, page: p }); };
+      im.onerror = rej;
+      im.src = p.dataUrl;
     });
   })).then(function(loaded){
-    var pdf=null;
+    var pdf = null;
     loaded.forEach(function(it){
-      var im=it.img,ratio=im.width/im.height,land=ratio>1;
-      var pw=land?297:210,ph=land?210:297;
-      if(!pdf)pdf=new jsPDF({unit:'mm',format:[pw,ph],orientation:land?'landscape':'portrait'});
-      else pdf.addPage([pw,ph],land?'landscape':'portrait');
-      var m=6,aw=pw-m*2,ah=ph-m*2,dw=aw,dh=aw/ratio;
-      if(dh>ah){dh=ah;dw=ah*ratio}
-      var x=(pw-dw)/2,y=(ph-dh)/2;
-      pdf.addImage(im,'JPEG',x,y,dw,dh,undefined,'FAST');
+      var im = it.img;
+      var ratio = im.width / im.height;
+      var land = ratio > 1;
+      var pw = land ? 297 : 210, ph = land ? 210 : 297;
+      if(!pdf) pdf = new jsPDF({ unit: 'mm', format: [pw, ph], orientation: land ? 'landscape' : 'portrait' });
+      else pdf.addPage([pw, ph], land ? 'landscape' : 'portrait');
+
+      var m = 6, aw = pw - m * 2, ah = ph - m * 2;
+      var dw = aw, dh = aw / ratio;
+      if(dh > ah){ dh = ah; dw = ah * ratio; }
+      var x = (pw - dw) / 2, y = (ph - dh) / 2;
+      pdf.addImage(im, 'JPEG', x, y, dw, dh, undefined, 'FAST');
     });
-    hideProc();
-    callback(pdf);
+    cb(pdf);
   }).catch(function(err){
-    hideProc();
-    alert('خطأ أثناء بناء PDF: '+err.message);
+    alert('خطأ في PDF: ' + err.message);
   });
 }
 
-// حفظ PDF في الجوال (زر 1)
-btnExport.onclick=function(){
+btnExport.onclick = function(){
   buildPdf(function(pdf){
-    try{
-      pdf.save('SCAN-'+Date.now()+'.pdf');
-      toast('✓ تم حفظ PDF في مجلد التنزيلات');
-    }catch(e){
-      alert('تعذر الحفظ التلقائي: '+e.message+'\nجرّب زر "مشاركة PDF"');
+    pdf.save('SCAN-' + Date.now() + '.pdf');
+    toast('✓ تم حفظ PDF في التنزيلات');
+  });
+};
+
+btnShare.onclick = function(){
+  buildPdf(function(pdf){
+    var blob = pdf.output('blob');
+    var file = new File([blob], 'SCAN-' + Date.now() + '.pdf', { type: 'application/pdf' });
+    if(navigator.canShare && navigator.canShare({ files: [file] })){
+      navigator.share({ files: [file], title: 'SCAN-PDF PRO', text: 'مستند ممسوح' })
+        .then(function(){ toast('✓ تم فتح المشاركة'); })
+        .catch(function(){ downloadBlob(blob, 'SCAN-' + Date.now() + '.pdf'); });
+    } else {
+      downloadBlob(blob, 'SCAN-' + Date.now() + '.pdf');
     }
   });
 };
 
-// مشاركة / حفظ PDF على الجوال (زر 2)
-btnShare.onclick=function(){
-  buildPdf(function(pdf){
-    try{
-      var blob=pdf.output('blob');
-      var file=new File([blob],'SCAN-'+Date.now()+'.pdf',{type:'application/pdf'});
-      if(navigator.canShare && navigator.canShare({files:[file]})){
-        navigator.share({files:[file],title:'SCAN-PDF PRO',text:'مستند ممسوح ضوئياً'})
-          .then(function(){toast('✓ تم فتح نافذة المشاركة')})
-          .catch(function(){downloadBlob(blob)});
-      } else {
-        downloadBlob(blob);
-      }
-    }catch(e){
-      alert('خطأ في المشاركة: '+e.message);
-    }
-  });
-};
-
-function downloadBlob(blob){
-  var url=URL.createObjectURL(blob);
-  var a=document.createElement('a');
-  a.href=url;a.download='SCAN-'+Date.now()+'.pdf';
-  document.body.appendChild(a);a.click();a.remove();
-  setTimeout(function(){URL.revokeObjectURL(url)},2000);
-  toast('✓ تم حفظ PDF');
+function downloadBlob(blob, name){
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  toast('✓ تم التنزيل');
 }
 
-// مسح الكل
-btnClear.onclick=function(){
-  if(!confirm('حذف جميع الصفحات؟'))return;
-  pages=[];updateUI();
-  dbClear().then(function(){toast('✓ تم مسح الكل')}).catch(function(){toast('⚠️ فشل المسح',true)});
+btnClear.onclick = function(){
+  if(!confirm('حذف جميع الصفحات؟')) return;
+  pages = [];
+  updateUI();
+  dbClear().then(function(){ toast('✓ تم مسح الكل'); })
+    .catch(function(){ toast('⚠️ فشل المسح', true); });
 };
 
-// تنزيل الأيقونة
-document.getElementById('btnDownloadIcon').onclick=function(){
+// ===== الأيقونة =====
+document.getElementById('btnDownloadIcon').onclick = function(){
   fetch('./icon.png').then(function(r){
-    if(!r.ok)throw new Error('not found');
+    if(!r.ok) throw new Error('not found');
     return r.blob();
   }).then(function(blob){
-    downloadBlob(blob,'SCAN-PDF-PRO-icon.png');
+    downloadBlob(blob, 'SCAN-PDF-PRO-icon.png');
   }).catch(function(){
-    var svg='<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#0b3d91"/><text x="256" y="300" font-size="120" fill="#ffcc00" text-anchor="middle" font-family="Arial" font-weight="900">PDF</text></svg>';
-    var blob=new Blob([svg],{type:'image/svg+xml'});
-    downloadBlob(blob,'SCAN-PDF-PRO-icon.svg');
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#0b3d91"/><text x="256" y="300" font-size="120" fill="#ffcc00" text-anchor="middle" font-family="Arial" font-weight="900">PDF</text></svg>';
+    var blob = new Blob([svg], { type: 'image/svg+xml' });
+    downloadBlob(blob, 'SCAN-PDF-PRO-icon.svg');
   });
 };
 
-// تثبيت PWA
-window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e});
-document.getElementById('btnInstall').onclick=function(){
+// ===== PWA =====
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault();
+  deferredPrompt = e;
+});
+document.getElementById('btnInstall').onclick = function(){
   if(deferredPrompt){
     deferredPrompt.prompt();
-    deferredPrompt.userChoice.then(function(c){deferredPrompt=null;if(c.outcome==='accepted')toast('✓ تم تثبيت التطبيق')});
+    deferredPrompt.userChoice.then(function(c){
+      deferredPrompt = null;
+      if(c.outcome === 'accepted') toast('✓ تم تثبيت التطبيق');
+    });
   } else {
     alert('للتثبيت:\n• أندرويد (Chrome): ⋮ ثم "تثبيت التطبيق"\n• آيفون (Safari): مشاركة ⎋ ثم "إضافة إلى الشاشة الرئيسية"');
   }
 };
 
-document.addEventListener('keydown',function(e){
-  if(e.key==='Escape'){
-    if(camWrap.classList.contains('active'))stopCam();
-    if(editModal.classList.contains('active'))closeEdit();
-    if(cropModal.classList.contains('active'))document.getElementById('cropClose').click();
-    if(ocrModal.classList.contains('active'))ocrModal.classList.remove('active');
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape'){
+    if(camWrap.classList.contains('active')) stopCam();
+    if(editModal.classList.contains('active')) closeEdit();
+    if(cropModal.classList.contains('active')) document.getElementById('cropClose').click();
+    if(ocrModal.classList.contains('active')) ocrModal.classList.remove('active');
   }
 });
 
-// استعادة الصفحات
+// ===== استعادة =====
 dbAll().then(function(saved){
   if(saved.length){
-    saved.sort(function(a,b){return(a.order||0)-(b.order||0)});
-    pages=saved.map(function(p){return{id:p.id,dataUrl:p.dataUrl,filter:p.filter||'none',rotation:p.rotation||0,hd:p.hd||true}});
-    toast('✓ تم استعادة '+pages.length+' صفحة');
+    saved.sort(function(a, b){ return (a.order || 0) - (b.order || 0); });
+    pages = saved.map(function(p){
+      return { id: p.id, dataUrl: p.dataUrl, filter: p.filter || 'none', rotation: p.rotation || 0, hd: p.hd !== false };
+    });
+    toast('✓ تم استعادة ' + pages.length + ' صفحة');
   }
 }).catch(function(){}).finally(updateUI);
+
 })();
 </script>
 </body>
