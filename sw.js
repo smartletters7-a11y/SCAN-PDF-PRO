@@ -1,4 +1,4 @@
-const CACHE_NAME = 'scan-pdf-v1';
+const CACHE_NAME = 'scanpdf-v1';
 const ASSETS = [
   './',
   './index.html',
@@ -8,24 +8,26 @@ const ASSETS = [
   'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'
 ];
 
-self.addEventListener('install', e => {
+self.addEventListener('install', function(e){
   e.waitUntil(
-    caches.open(CACHE_NAME).then(c => c.addAll(ASSETS).catch(() => {}))
+    caches.open(CACHE_NAME).then(function(c){ return c.addAll(ASSETS).catch(function(){}); })
   );
   self.skipWaiting();
 });
 
-self.addEventListener('activate', e => {
+self.addEventListener('activate', function(e){
   e.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
-    )
+    caches.keys().then(function(keys){
+      return Promise.all(keys.filter(function(k){ return k !== CACHE_NAME; }).map(function(k){ return caches.delete(k); }));
+    })
   );
   self.clients.claim();
 });
 
-self.addEventListener('fetch', e => {
+self.addEventListener('fetch', function(e){
   e.respondWith(
-    caches.match(e.request).then(cached => cached || fetch(e.request).catch(() => cached))
+    caches.match(e.request).then(function(cached){
+      return cached || fetch(e.request).catch(function(){ return cached; });
+    })
   );
 });
