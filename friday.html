@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>SM FOOD — فاتورة تكلفة الجمعة</title>
+<link rel="icon" type="image/png" href="./icon.png">
+<meta name="theme-color" content="#0b3d91">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,"Segoe UI",Tahoma,sans-serif;background:#0f1115;color:#e8eaed;min-height:100vh;display:flex;flex-direction:column}
+header{padding:12px 16px;background:#161a22;border-bottom:1px solid #262c38;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+header h1{font-size:16px;font-weight:800}
+header h1 span{color:#ffcc00}
+header a{color:#2d7ff9;text-decoration:none;font-size:12px;font-weight:700}
+main{flex:1;padding:16px;padding-bottom:40px}
+.card{background:#161a22;border:1px solid #262c38;border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{font-size:15px;font-weight:800;margin-bottom:12px;color:#ffcc00}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:12.5px;color:#8a94a6;margin-bottom:5px;font-weight:700}
+.field input,.field textarea{width:100%;background:#0f1115;border:1px solid #35404f;border-radius:10px;padding:11px;color:#e8eaed;font-size:14px;font-family:inherit}
+.field textarea{min-height:60px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:none;border-radius:12px;padding:13px;font-size:14.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-primary{background:#2d7ff9;color:#fff}
+.btn-success{background:#1e8e4a;color:#fff}
+.btn-secondary{background:#262c38;color:#e8eaed}
+.btn-danger{background:#b3261e;color:#fff}
+.btn-gold{background:linear-gradient(135deg,#ffcc00,#ff9900);color:#1a1a1a}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.summary-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #262c38;font-size:14px}
+.summary-row:last-child{border-bottom:none}
+.summary-row .lbl{color:#8a94a6;font-size:13px}
+.summary-row .val{font-weight:800}
+.summary-row .val.rm{color:#ffcc00}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 6px;border-bottom:1px solid #262c38;text-align:right}
+th{color:#8a94a6;font-weight:700;font-size:12px}
+td.rm{color:#ffcc00;font-weight:800}
+.empty{text-align:center;color:#6b7688;padding:30px 10px;font-size:14px}
+.small-del{background:none;border:none;color:#b3261e;cursor:pointer;font-size:14px}
+@media print{body{background:#fff;color:#000}header,.actions,.card-actions,.no-print{display:none!important}.card{border:none;background:#fff}}
+
+/* ===== تصميم الفاتورة A4 للطباعة/PDF ===== */
+#invoicePreview{
+  display:none;position:fixed;inset:0;background:#fff;z-index:9998;overflow:auto;color:#000;
+  padding:20px;
+}
+#invoicePreview.show{display:block}
+.invoice-page{
+  width:210mm;max-width:100%;margin:0 auto;background:#fff;padding:14mm;color:#111;
+  font-family:"Segoe UI",Tahoma,Arial,sans-serif;border-radius:6px;
+}
+.inv-header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0b3d91;padding-bottom:12px;margin-bottom:14px}
+.inv-brand{display:flex;align-items:center;gap:10px}
+.inv-logo{
+  width:64px;height:64px;border-radius:12px;background:#0b3d91;color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;letter-spacing:1px;
+  box-shadow:0 2px 6px rgba(0,0,0,.2);
+}
+.inv-brand-text h1{font-size:22px;font-weight:900;color:#0b3d91;letter-spacing:.5px}
+.inv-brand-text .sub{font-size:11px;color:#555;margin-top:2px}
+.inv-brand-text .web{font-size:11px;color:#2d7ff9;font-weight:700;margin-top:2px}
+.inv-title{text-align:left}
+.inv-title .t{font-size:26px;font-weight:900;color:#e11d48}
+.inv-title .meta{font-size:11.5px;color:#555;margin-top:4px;line-height:1.6}
+.inv-info{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.inv-info .box{background:#f6f8fb;border:1px solid #e3e8ef;border-radius:8px;padding:10px 12px}
+.inv-info .box .k{font-size:10.5px;color:#777;font-weight:700;margin-bottom:3px}
+.inv-info .box .v{font-size:13.5px;font-weight:800;color:#0b3d91}
+.inv-table{width:100%;border-collapse:collapse;margin-bottom:14px}
+.inv-table th{background:#0b3d91;color:#fff;padding:9px 8px;font-size:12px;text-align:right}
+.inv-table td{padding:9px 8px;border-bottom:1px solid #e3e8ef;font-size:12.5px}
+.inv-table td.amt{font-weight:900;color:#0b3d91}
+.inv-total{display:flex;justify-content:flex-start}
+.inv-total .box{background:#ffcc00;border-radius:10px;padding:12px 18px;min-width:220px;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.inv-total .box .k{font-weight:800;font-size:13px;color:#1a1a1a}
+.inv-total .box .v{font-weight:900;font-size:20px;color:#1a1a1a}
+.inv-footer{margin-top:26px;display:flex;justify-content:space-between;align-items:flex-end;font-size:11.5px;color:#555}
+.inv-footer .sign{text-align:center}
+.inv-footer .sign .line{width:140px;border-bottom:1.5px solid #333;height:34px;margin-bottom:4px}
+.inv-footer .thanks{font-weight:800;color:#0b3d91;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>SM <span>FOOD</span> — فاتورة الجمعة</h1>
+  <a href="https://www.smfoodmalaysia.com" target="_blank">www.smfoodmalaysia.com</a>
+</header>
+
+<main>
+  <div class="card">
+    <h2>➕ تسجيل دفعة إعاشة الجمعة</h2>
+    <div class="grid2">
+      <div class="field">
+        <label>التاريخ</label>
+        <input type="date" id="dateInput">
+      </div>
+      <div class="field">
+        <label>المبلغ (RM)</label>
+        <input type="number" id="amountInput" value="500" min="0" step="10">
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label>عدد العمال</label>
+        <input type="number" id="workersInput" value="" min="0" placeholder="اختياري">
+      </div>
+      <div class="field">
+        <label>رقم الفاتورة</label>
+        <input type="text" id="invNoInput" placeholder="تلقائي">
+      </div>
+    </div>
+    <div class="field">
+      <label>ملاحظة</label>
+      <textarea id="noteInput" placeholder="مثال: وجبات غداء للعمال — مطعم ..."></textarea>
+    </div>
+    <div class="actions">
+      <button class="btn btn-success" id="btnAdd">✅ حفظ الفاتورة</button>
+      <button class="btn btn-secondary" id="btnSetToday">📅 تاريخ اليوم</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📊 ملخص</h2>
+    <div class="summary-row"><span class="lbl">إجمالي هذا الشهر</span><span class="val rm" id="sumMonth">0 RM</span></div>
+    <div class="summary-row"><span class="lbl">إجمالي هذه السنة</span><span class="val rm" id="sumYear">0 RM</span></div>
+    <div class="summary-row"><span class="lbl">عدد الفواتير</span><span class="val" id="countInv">0</span></div>
+    <div class="actions">
+      <button class="btn btn-gold" id="btnInvoiceNow">🧾 إصدار فاتورة PDF</button>
+      <button class="btn btn-secondary" id="btnExportCSV">📄 تصدير CSV</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🧾 سجل الفواتير</h2>
+    <div id="listWrap"></div>
+  </div>
+</main>
+
+<!-- معاينة الفاتورة للطباعة -->
+<div id="invoicePreview"></div>
+
+<script>
+(function(){
+'use strict';
+var jsPDF = window.jspdf.jsPDF;
+var DB_NAME='SMFoodFridayDB', STORE='invoices', DB_VER=1, db=null;
+var invoices = [];
+
+function openDB(){
+  return new Promise(function(res, rej){
+    if(db) return res(db);
+    var r = indexedDB.open(DB_NAME, DB_VER);
+    r.onupgradeneeded = function(e){
+      var d = e.target.result;
+      if(!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE, {keyPath:'id'});
+    };
+    r.onsuccess = function(e){ db = e.target.result; res(db); };
+    r.onerror = function(){ rej(r.error); };
+  });
+}
+function dbPut(x){ return openDB().then(function(d){ return new Promise(function(res, rej){ var tx=d.transaction(STORE,'readwrite'); tx.objectStore(STORE).put(x); tx.oncomplete=res; tx.onerror=function(){rej(tx.error)}; }); }); }
+function dbAll(){ return openDB().then(function(d){ return new Promise(function(res, rej){ var tx=d.transaction(STORE,'readonly'); var rq=tx.objectStore(STORE).getAll(); rq.onsuccess=function(){res(rq.result||[])}; rq.onerror=function(){rej(rq.error)}; }); }); }
+function dbDel(id){ return openDB().then(function(d){ return new Promise(function(res, rej){ var tx=d.transaction(STORE,'readwrite'); tx.objectStore(STORE).delete(id); tx.oncomplete=res; tx.onerror=function(){rej(tx.error)}; }); }); }
+function dbClear(){ return openDB().then(function(d){ return new Promise(function(res, rej){ var tx=d.transaction(STORE,'readwrite'); tx.objectStore(STORE).clear(); tx.oncomplete=res; tx.onerror=function(){rej(tx.error)}; }); }); }
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function fmtDate(dstr){
+  if(!dstr) return '';
+  var p = dstr.split('-');
+  return p[2] + '/' + p[1] + '/' + p[0];
+}
+function toast(msg, isErr){
+  var t = document.createElement('div');
+  t.textContent = msg;
+  t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:'+(isErr?'#b3261e':'#1e8e4a')+';color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;z-index:10000;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.4)';
+  document.body.appendChild(t);
+  setTimeout(function(){ t.remove(); }, 2200);
+}
+
+function nextInvoiceNo(){
+  var y = new Date().getFullYear();
+  var n = invoices.length + 1;
+  return 'SMF-' + y + '-' + String(n).padStart(4,'0');
+}
+
+var dateInput = document.getElementById('dateInput');
+var amountInput = document.getElementById('amountInput');
+var workersInput = document.getElementById('workersInput');
+var invNoInput = document.getElementById('invNoInput');
+var noteInput = document.getElementById('noteInput');
+
+dateInput.value = todayStr();
+invNoInput.value = '';
+
+function render(){
+  var wrap = document.getElementById('listWrap');
+  if(!invoices.length){
+    wrap.innerHTML = '<div class="empty">لا توجد فواتير بعد</div>';
+  } else {
+    var sorted = invoices.slice().sort(function(a,b){ return (b.date||'').localeCompare(a.date||''); });
+    var html = '<table><thead><tr><th>رقم الفاتورة</th><th>التاريخ</th><th>المبلغ</th><th>ملاحظة</th><th></th></tr></thead><tbody>';
+    sorted.forEach(function(r){
+      html += '<tr><td>'+(r.invNo||'—')+'</td><td>'+fmtDate(r.date)+'</td><td class="rm">'+(Number(r.amount)||0)+' RM</td><td>'+(r.note||'—')+'</td>'+
+              '<td style="white-space:nowrap">'+
+              '<button class="small-del" data-pdf="'+r.id+'" title="فاتورة PDF" style="color:#2d7ff9;margin-left:6px">🧾</button>'+
+              '<button class="small-del" data-del="'+r.id+'" title="حذف">✕</button>'+
+              '</td></tr>';
+    });
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+    wrap.querySelectorAll('[data-del]').forEach(function(b){
+      b.onclick = function(){
+        var id = b.getAttribute('data-del');
+        if(!confirm('حذف هذه الفاتورة؟')) return;
+        dbDel(id).then(function(){
+          invoices = invoices.filter(function(x){ return x.id !== id; });
+          render();
+          toast('✓ تم الحذف');
+        });
+      };
+    });
+    wrap.querySelectorAll('[data-pdf]').forEach(function(b){
+      b.onclick = function(){
+        var id = b.getAttribute('data-pdf');
+        var inv = invoices.find(function(x){ return x.id === id; });
+        if(inv) generateInvoicePDF(inv);
+      };
+    });
+  }
+  // الملخص
+  var now = new Date();
+  var mPrefix = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0');
+  var yPrefix = String(now.getFullYear());
+  var sumM = 0, sumY = 0;
+  invoices.forEach(function(r){
+    var a = Number(r.amount) || 0;
+    if((r.date||'').indexOf(mPrefix) === 0) sumM += a;
+    if((r.date||'').indexOf(yPrefix) === 0) sumY += a;
+  });
+  document.getElementById('sumMonth').textContent = sumM + ' RM';
+  document.getElementById('sumYear').textContent = sumY + ' RM';
+  document.getElementById('countInv').textContent = invoices.length;
+}
+
+document.getElementById('btnSetToday').onclick = function(){
+  dateInput.value = todayStr();
+  toast('📅 تم ضبط تاريخ اليوم');
+};
+
+document.getElementById('btnAdd').onclick = function(){
+  var date = dateInput.value || todayStr();
+  var amount = Number(amountInput.value) || 0;
+  var workers = workersInput.value ? Number(workersInput.value) : '';
+  var note = noteInput.value.trim();
+  var invNo = invNoInput.value.trim() || nextInvoiceNo();
+  if(amount <= 0){ alert('أدخل مبلغاً صحيحاً'); return; }
+  if(invoices.some(function(x){ return x.date === date && x.amount === amount && x.invNo === invNo; })){
+    if(!confirm('يوجد فاتورة مشابهة. هل تريد الإضافة؟')) return;
+  }
+  var inv = {
+    id: uid(), invNo: invNo, date: date, amount: amount,
+    workers: workers, note: note, created: Date.now()
+  };
+  invoices.push(inv);
+  dbPut(inv).then(function(){
+    noteInput.value = '';
+    invNoInput.value = '';
+    render();
+    toast('✓ تم حفظ الفاتورة ' + invNo);
+  });
+};
+
+document.getElementById('btnInvoiceNow').onclick = function(){
+  if(!invoices.length){ alert('أضف فاتورة أولاً'); return; }
+  var latest = invoices.slice().sort(function(a,b){ return (b.created||0)-(a.created||0); })[0];
+  generateInvoicePDF(latest);
+};
+
+document.getElementById('btnExportCSV').onclick = function(){
+  if(!invoices.length) return alert('لا توجد بيانات');
+  var csv = 'رقم الفاتورة,التاريخ,المبلغ (RM),عدد العمال,ملاحظة\n';
+  invoices.slice().sort(function(a,b){ return (a.date||'').localeCompare(b.date||''); }).forEach(function(r){
+    csv += '"'+r.invNo+'",'+r.date+','+r.amount+','+(r.workers||'')+',"'+(r.note||'').replace(/"/g,'""')+'"\n';
+  });
+  var blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = 'SM-FOOD-Friday-Invoices-' + todayStr() + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  toast('✓ تم تصدير CSV');
+};
+
+// ===== توليد فاتورة PDF + معاينة =====
+function generateInvoicePDF(inv){
+  var pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+  var W = 210;
+  var margin = 12;
+  // ترويسة
+  pdf.setFillColor(11, 61, 145); // #0b3d91
+  pdf.rect(0, 0, W, 30, 'F');
+  // شعار مربع
+  pdf.setFillColor(255, 255, 255);
+  pdf.roundedRect(margin, 8, 18, 18, 3, 3, 'F');
+  pdf.setTextColor(11, 61, 145);
+  pdf.setFontSize(9);
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('SM', margin + 9, 15, {align:'center'});
+  pdf.text('FOOD', margin + 9, 21, {align:'center'});
+  // اسم الشركة
+  pdf.setTextColor(255, 255, 255);
+  pdf.setFontSize(15);
+  pdf.text('SM FOOD', margin + 24, 14);
+  pdf.setFontSize(8);
+  pdf.setFont('helvetica', 'normal');
+  pdf.text('www.smfoodmalaysia.com', margin + 24, 20);
+  // عنوان الفاتورة
+  pdf.setFontSize(16);
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('FRIDAY WORKERS MEAL INVOICE', W - margin, 14, {align:'right'});
+  pdf.setFontSize(9);
+  pdf.setFont('helvetica', 'normal');
+  pdf.text('Invoice No: ' + (inv.invNo || ''), W - margin, 20, {align:'right'});
+  pdf.text('Date: ' + fmtDate(inv.date), W - margin, 25, {align:'right'});
+
+  // بيانات
+  var y = 38;
+  pdf.setTextColor(50, 50, 50);
+  pdf.setDrawColor(220, 225, 232);
+  pdf.setFillColor(246, 248, 251);
+  pdf.roundedRect(margin, y, 90, 18, 2, 2, 'FD');
+  pdf.roundedRect(W - margin - 90, y, 90, 18, 2, 2, 'FD');
+  pdf.setFontSize(8.5);
+  pdf.setFont('helvetica', 'bold');
+  pdf.setTextColor(120, 120, 120);
+  pdf.text('BILL TO', margin + 4, y + 5);
+  pdf.text('AMOUNT DUE', W - margin - 86, y + 5);
+  pdf.setFontSize(11);
+  pdf.setTextColor(11, 61, 145);
+  pdf.text('SM FOOD Workers', margin + 4, y + 12);
+  pdf.setFontSize(8.5);
+  pdf.setTextColor(90, 90, 90);
+  pdf.setFont('helvetica', 'normal');
+  pdf.text('Food & Meal Service', margin + 4, y + 16);
+  pdf.setFontSize(15);
+  pdf.setFont('helvetica', 'bold');
+  pdf.setTextColor(11, 61, 145);
+  pdf.text('RM ' + (Number(inv.amount)||0).toFixed(2), W - margin - 4, y + 13, {align:'right'});
+
+  // جدول
+  y = 66;
+  pdf.setFillColor(11, 61, 145);
+  pdf.rect(margin, y, W - margin * 2, 9, 'F');
+  pdf.setTextColor(255, 255, 255);
+  pdf.setFontSize(9.5);
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('DESCRIPTION', margin + 4, y + 6);
+  pdf.text('WORKERS', margin + 95, y + 6);
+  pdf.text('AMOUNT (RM)', W - margin - 4, y + 6, {align:'right'});
+  y += 9;
+
+  pdf.setTextColor(40, 40, 40);
+  pdf.setFontSize(10);
+  pdf.setFont('helvetica', 'normal');
+  pdf.setDrawColor(230, 233, 238);
+  var desc = inv.note ? inv.note : 'Friday workers meal / catering';
+  pdf.text(desc.slice(0, 60), margin + 4, y + 7);
+  pdf.text(String(inv.workers || '-'), margin + 95, y + 7);
+  pdf.text((Number(inv.amount)||0).toFixed(2), W - margin - 4, y + 7, {align:'right'});
+  pdf.line(margin, y + 11, W - margin, y + 11);
+  y += 18;
+
+  // الإجمالي
+  pdf.setFillColor(255, 204, 0);
+  pdf.roundedRect(W - margin - 80, y, 80, 14, 2, 2, 'F');
+  pdf.setTextColor(26, 26, 26);
+  pdf.setFontSize(10);
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('TOTAL', W - margin - 76, y + 9);
+  pdf.setFontSize(14);
+  pdf.text('RM ' + (Number(inv.amount)||0).toFixed(2), W - margin - 4, y + 9.5, {align:'right'});
+  y += 22;
+
+  // تذييل
+  pdf.setDrawColor(200, 205, 215);
+  pdf.line(margin, 250, W - margin, 250);
+  pdf.setTextColor(90, 90, 90);
+  pdf.setFontSize(8.5);
+  pdf.setFont('helvetica', 'normal');
+  pdf.text('Thank you for your business.', margin, 258);
+  pdf.text('SM FOOD — www.smfoodmalaysia.com', W - margin, 258, {align:'right'});
+  pdf.setFontSize(8);
+  pdf.text('Authorized Signature', W - margin - 60, 272, {align:'center'});
+  pdf.line(W - margin - 90, 268, W - margin - 30, 268);
+
+  var fileName = (inv.invNo || 'SMF-INVOICE') + '.pdf';
+  pdf.save(fileName);
+  toast('✓ تم إصدار الفاتورة ' + fileName);
+}
+
+// تحميل البيانات
+dbAll().then(function(saved){
+  invoices = saved || [];
+  render();
+}).catch(function(){ render(); });
+
+})();
+</script>
+</body>
+</html>
